@@ -1,7 +1,7 @@
 // Erreur levée quand une règle métier refuse une action ; les routes la traduisent en code HTTP.
 
-// La nature dit quel genre de refus ; les routes en déduisent le code HTTP (400, 403, 404, 409).
-export type NatureErreur = 'INVALIDE' | 'INTERDIT' | 'INTROUVABLE' | 'CONFLIT';
+// La nature dit quel genre de refus ; routes/erreurs.ts en déduit le code HTTP.
+export type NatureErreur = 'NON_CONNECTE' | 'INTERDIT' | 'INTROUVABLE' | 'CONFLIT' | 'INVALIDE';
 
 export class ErreurMetier extends Error {
   constructor(

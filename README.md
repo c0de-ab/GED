@@ -7,7 +7,7 @@ Application de gestion des archives papier : elle relie chaque document scanné 
 Prérequis : Docker.
 
 ```sh
-cp .env.example .env    # puis choisir un mot de passe dans .env
+cp .env.example .env    # puis remplir POSTGRES_PASSWORD et SESSION_SECRET
 docker compose up --build
 ```
 

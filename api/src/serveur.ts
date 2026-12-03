@@ -6,7 +6,7 @@ import { creerPool } from './donnees/connexion.js';
 const config = lireConfig();
 const pool = creerPool(config.urlBase);
 
-const serveur = creerApp(pool).listen(config.port, () => {
+const serveur = creerApp({ pool, secretSession: config.secretSession }).listen(config.port, () => {
   console.log(`API prête sur le port ${String(config.port)}`);
 });
 

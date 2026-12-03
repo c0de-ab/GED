@@ -10,6 +10,10 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     // Une seule base de test pour tous les fichiers : ils ne doivent pas la vider en même temps.
     fileParallelism: false,
-    env: { DATABASE_URL: process.env.TEST_DATABASE_URL ?? '' },
+    env: {
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
+      // Secret fixe : les tests n'ont pas besoin du vrai, et la CI n'a pas de fichier .env.
+      SESSION_SECRET: 'secret-de-session-reserve-aux-tests-uniquement',
+    },
   },
 });

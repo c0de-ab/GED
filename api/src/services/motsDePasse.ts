@@ -11,3 +11,17 @@ export function hacherMotDePasse(motDePasse: string): Promise<string> {
 export function genererMotDePasse(): string {
   return randomBytes(15).toString('base64url');
 }
+
+let hashFactice: Promise<string> | undefined;
+
+// Sans compte (hash null), on vérifie quand même un hash factice : la réponse prend le même
+// temps, et le chronomètre ne révèle pas quels e-mails ont un compte.
+export async function verifierMotDePasse(
+  hash: string | null,
+  motDePasse: string,
+): Promise<boolean> {
+  if (hash !== null) return argon2.verify(hash, motDePasse);
+  hashFactice ??= hacherMotDePasse(genererMotDePasse());
+  await argon2.verify(await hashFactice, motDePasse);
+  return false;
+}

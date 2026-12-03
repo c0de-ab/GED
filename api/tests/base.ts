@@ -1,11 +1,17 @@
 // Outils des tests qui utilisent la vraie base PostgreSQL de test.
+import type { Express } from 'express';
 import type { Pool } from 'pg';
+import { creerApp } from '../src/app.js';
 import { lireConfig } from '../src/config.js';
 import { creerPool } from '../src/donnees/connexion.js';
 import { appliquerMigrations, DOSSIER_MIGRATIONS } from '../src/donnees/migrations.js';
 
 export function creerPoolTest(): Pool {
   return creerPool(lireConfig().urlBase);
+}
+
+export function creerAppTest(pool: Pool): Express {
+  return creerApp({ pool, secretSession: lireConfig().secretSession });
 }
 
 // Repart d'une base vide. Refuse toute base dont le nom ne finit pas par _test, pour ne jamais
