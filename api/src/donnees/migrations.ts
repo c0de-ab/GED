@@ -1,7 +1,12 @@
 // Applique dans l'ordre les fichiers SQL d'un dossier qui ne l'ont pas encore été.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Pool, PoolClient } from 'pg';
+import { dansTransaction } from './transaction.js';
+
+// Même chemin depuis src/ (développement) et depuis dist/ (image Docker).
+export const DOSSIER_MIGRATIONS = fileURLToPath(new URL('../../migrations', import.meta.url));
 
 // Numéro fixe : deux démarrages simultanés n'appliquent pas les migrations en même temps.
 const VERROU_MIGRATIONS = 4_210_001;
@@ -40,13 +45,12 @@ async function listerFichiers(dossier: string): Promise<string[]> {
 
 // Une migration passe entière ou pas du tout, enregistrement compris.
 async function appliquerUne(client: PoolClient, nom: string, sql: string): Promise<void> {
-  await client.query('BEGIN');
   try {
-    await client.query(sql);
-    await client.query('INSERT INTO migrations_appliquees (nom) VALUES ($1)', [nom]);
-    await client.query('COMMIT');
+    await dansTransaction(client, async () => {
+      await client.query(sql);
+      await client.query('INSERT INTO migrations_appliquees (nom) VALUES ($1)', [nom]);
+    });
   } catch (erreur) {
-    await client.query('ROLLBACK');
     throw new Error(`La migration ${nom} a échoué`, { cause: erreur });
   }
 }
