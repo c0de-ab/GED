@@ -1,11 +1,13 @@
-// Inscription, connexion et relecture du compte connecté.
+// Inscription, connexion, changement de mot de passe et relecture du compte connecté.
 import type { Pool } from 'pg';
 import { refuserSiConnexionImpossible, type Role } from '../domaine/comptes.js';
 import { ErreurMetier } from '../domaine/erreurs.js';
 import { ajouterHistorique } from '../donnees/historique.js';
+import { fermerAutresSessions } from '../donnees/sessions.js';
 import { enTransaction } from '../donnees/transaction.js';
 import {
   creerUtilisateur,
+  enregistrerMotDePasse,
   trouverParEmail,
   trouverParId,
   type Compte,
@@ -65,6 +67,42 @@ export async function verifierIdentifiants(
   }
   refuserSiConnexionImpossible(compte.statut);
   return versUtilisateurConnecte(compte);
+}
+
+export interface ChangementMotDePasse {
+  utilisateurId: number;
+  motDePasseActuel: string;
+  nouveauMotDePasse: string;
+  // La session d'où vient la demande reste ouverte ; toutes les autres sont fermées.
+  sessionCourante: string;
+}
+
+export async function changerMotDePasse(
+  pool: Pool,
+  changement: ChangementMotDePasse,
+): Promise<void> {
+  const compte = await trouverParId(pool, changement.utilisateurId);
+  if (!(await verifierMotDePasse(compte?.motDePasseHash ?? null, changement.motDePasseActuel))) {
+    throw new ErreurMetier(
+      'INVALIDE',
+      '422',
+      'Le mot de passe actuel est incorrect.',
+      'motDePasseActuel',
+    );
+  }
+  const motDePasseHash = await hacherMotDePasse(changement.nouveauMotDePasse);
+  await enTransaction(pool, async (client) => {
+    await enregistrerMotDePasse(client, changement.utilisateurId, motDePasseHash);
+    // Quelqu'un qui connaissait l'ancien mot de passe perd aussi la session qu'il avait ouverte.
+    await fermerAutresSessions(client, changement.utilisateurId, changement.sessionCourante);
+    await ajouterHistorique(client, {
+      acteurId: changement.utilisateurId,
+      action: 'CHANGER_MOT_DE_PASSE',
+      objetType: 'UTILISATEUR',
+      objetId: changement.utilisateurId,
+      details: {},
+    });
+  });
 }
 
 // Relu à chaque requête : un compte désactivé perd l'accès tout de suite, sans attendre

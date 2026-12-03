@@ -1,9 +1,9 @@
-// Routes de connexion : inscription, connexion, déconnexion, utilisateur connecté.
+// Routes de connexion : inscription, connexion, déconnexion, mot de passe, utilisateur connecté.
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { inscrire, verifierIdentifiants } from '../services/authentification.js';
+import { changerMotDePasse, inscrire, verifierIdentifiants } from '../services/authentification.js';
 import { ErreurHttp } from './erreurs.js';
 import { fermerSession, lireUtilisateurConnecte, ouvrirSession } from './session.js';
 import { lireEntree } from './validation.js';
@@ -18,6 +18,17 @@ const champEmail = z
     z.email("L'e-mail n'est pas valide.").max(254, "L'e-mail doit faire au plus 254 caractères."),
   );
 
+// 128 au plus : un mot de passe immense ferait travailler argon2 pour rien.
+const champNouveauMotDePasse = z
+  .string({ error: 'Le mot de passe est obligatoire.' })
+  .min(12, 'Le mot de passe doit faire au moins 12 caractères.')
+  .max(128, 'Le mot de passe doit faire au plus 128 caractères.');
+
+const champMotDePasseSaisi = z
+  .string({ error: 'Le mot de passe est obligatoire.' })
+  .min(1, 'Le mot de passe est obligatoire.')
+  .max(128, 'Le mot de passe doit faire au plus 128 caractères.');
+
 const schemaInscription = z.object({
   nom: z
     .string({ error: 'Le nom est obligatoire.' })
@@ -25,19 +36,17 @@ const schemaInscription = z.object({
     .min(1, 'Le nom est obligatoire.')
     .max(100, 'Le nom doit faire au plus 100 caractères.'),
   email: champEmail,
-  // 128 au plus : un mot de passe immense ferait travailler argon2 pour rien.
-  motDePasse: z
-    .string({ error: 'Le mot de passe est obligatoire.' })
-    .min(12, 'Le mot de passe doit faire au moins 12 caractères.')
-    .max(128, 'Le mot de passe doit faire au plus 128 caractères.'),
+  motDePasse: champNouveauMotDePasse,
 });
 
 const schemaConnexion = z.object({
   email: champEmail,
-  motDePasse: z
-    .string({ error: 'Le mot de passe est obligatoire.' })
-    .min(1, 'Le mot de passe est obligatoire.')
-    .max(128, 'Le mot de passe doit faire au plus 128 caractères.'),
+  motDePasse: champMotDePasseSaisi,
+});
+
+const schemaChangementMotDePasse = z.object({
+  motDePasseActuel: champMotDePasseSaisi,
+  nouveauMotDePasse: champNouveauMotDePasse,
 });
 
 // 10 essais par quart d'heure et par adresse : deviner un mot de passe devient trop long.
@@ -77,6 +86,20 @@ export function routeurAuth(pool: Pool): Router {
 
   routeur.post('/auth/deconnexion', async (req, res) => {
     await fermerSession(req, res);
+    res.status(204).end();
+  });
+
+  routeur.post('/auth/mot-de-passe', limiterTentatives(), async (req, res) => {
+    // Connexion vérifiée avant le corps : un visiteur reçoit 401, quoi qu'il envoie.
+    const utilisateur = await lireUtilisateurConnecte(pool, req, res);
+    const saisie = lireEntree(schemaChangementMotDePasse, req.body);
+    await changerMotDePasse(pool, {
+      utilisateurId: utilisateur.id,
+      ...saisie,
+      sessionCourante: req.sessionID,
+    });
+    // Nouvel identifiant pour la session gardée, comme à la connexion.
+    await ouvrirSession(req, utilisateur.id);
     res.status(204).end();
   });
 

@@ -208,3 +208,98 @@ describe('GET /api/auth/moi et POST /api/auth/deconnexion', () => {
     expect(sessions.rowCount).toBe(0);
   });
 });
+
+describe('POST /api/auth/mot-de-passe', () => {
+  const NOUVEAU = 'un-nouveau-mot-de-passe';
+
+  async function agentConnecte() {
+    const agent = request.agent(creerAppTest(pool));
+    await seConnecter(agent, 'awa@exemple.test');
+    return agent;
+  }
+
+  function changer(agent: request.Agent, motDePasseActuel: string, nouveauMotDePasse = NOUVEAU) {
+    return agent.post('/api/auth/mot-de-passe').send({ motDePasseActuel, nouveauMotDePasse });
+  }
+
+  it('remplace le mot de passe et l’écrit dans l’historique', async () => {
+    const id = await creerCompte(pool, 'awa@exemple.test');
+    const agent = await agentConnecte();
+
+    const reponse = await changer(agent, MOT_DE_PASSE_DE_TEST);
+
+    expect(reponse.status).toBe(204);
+    const autreAgent = request.agent(creerAppTest(pool));
+    expect((await seConnecter(autreAgent, 'awa@exemple.test')).status).toBe(401);
+    expect((await seConnecter(autreAgent, 'awa@exemple.test', NOUVEAU)).status).toBe(200);
+    const historique = await pool.query(
+      "SELECT acteur_id, objet_id FROM historique WHERE action = 'CHANGER_MOT_DE_PASSE'",
+    );
+    expect(historique.rows).toEqual([{ acteur_id: id, objet_id: id }]);
+  });
+
+  it('garde la session courante et ferme les autres', async () => {
+    await creerCompte(pool, 'awa@exemple.test');
+    const ici = await agentConnecte();
+    const ailleurs = await agentConnecte();
+
+    await changer(ici, MOT_DE_PASSE_DE_TEST);
+
+    expect((await ici.get('/api/auth/moi')).status).toBe(200);
+    expect((await ailleurs.get('/api/auth/moi')).status).toBe(401);
+  });
+
+  it('refuse un mot de passe actuel faux, sans rien changer', async () => {
+    await creerCompte(pool, 'awa@exemple.test');
+    const agent = await agentConnecte();
+
+    const reponse = await changer(agent, 'pas-le-bon-mot-de-passe');
+
+    expect(reponse.status).toBe(422);
+    expect(reponse.body).toEqual({
+      erreurs: [
+        {
+          code: '422',
+          champ: 'motDePasseActuel',
+          message: 'Le mot de passe actuel est incorrect.',
+        },
+      ],
+    });
+    const autreAgent = request.agent(creerAppTest(pool));
+    expect((await seConnecter(autreAgent, 'awa@exemple.test')).status).toBe(200);
+  });
+
+  it('refuse un nouveau mot de passe trop court', async () => {
+    await creerCompte(pool, 'awa@exemple.test');
+    const agent = await agentConnecte();
+
+    const reponse = await changer(agent, MOT_DE_PASSE_DE_TEST, 'court');
+
+    expect(reponse.status).toBe(400);
+    expect(reponse.body).toEqual({
+      erreurs: [
+        {
+          code: '400',
+          champ: 'nouveauMotDePasse',
+          message: 'Le mot de passe doit faire au moins 12 caractères.',
+        },
+      ],
+    });
+  });
+
+  it('répond 401 sans session', async () => {
+    const reponse = await changer(request.agent(creerAppTest(pool)), MOT_DE_PASSE_DE_TEST);
+
+    expect(reponse.status).toBe(401);
+  });
+
+  it('bloque la onzième tentative du quart d’heure', async () => {
+    await creerCompte(pool, 'awa@exemple.test');
+    const agent = await agentConnecte();
+    for (let essai = 1; essai <= 10; essai++) {
+      expect((await changer(agent, 'pas-le-bon-mot-de-passe')).status).toBe(422);
+    }
+
+    expect((await changer(agent, 'pas-le-bon-mot-de-passe')).status).toBe(429);
+  });
+});

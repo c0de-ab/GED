@@ -98,3 +98,14 @@ async function insererUtilisateur(
     throw erreur;
   }
 }
+
+export async function enregistrerMotDePasse(
+  client: PoolClient,
+  id: number,
+  motDePasseHash: string,
+): Promise<void> {
+  await client.query('UPDATE utilisateurs SET mot_de_passe_hash = $2 WHERE id = $1', [
+    id,
+    motDePasseHash,
+  ]);
+}
