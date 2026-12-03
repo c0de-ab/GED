@@ -6,6 +6,7 @@ import { routeurAuth } from './routes/auth.js';
 import { gererErreurs, routeIntrouvable } from './routes/erreurs.js';
 import { routeurSante } from './routes/sante.js';
 import { middlewareSession } from './routes/session.js';
+import { routeurUtilisateurs } from './routes/utilisateurs.js';
 
 export interface DependancesApp {
   pool: Pool;
@@ -20,7 +21,12 @@ export function creerApp({ pool, secretSession }: DependancesApp): express.Expre
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', routeurSante(pool));
-  app.use('/api', middlewareSession(pool, secretSession), routeurAuth(pool));
+  app.use(
+    '/api',
+    middlewareSession(pool, secretSession),
+    routeurAuth(pool),
+    routeurUtilisateurs(pool),
+  );
   app.use(routeIntrouvable);
   app.use(gererErreurs);
   return app;

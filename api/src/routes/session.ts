@@ -4,7 +4,7 @@ import connectPgSimple from 'connect-pg-simple';
 import type { Request, RequestHandler, Response } from 'express';
 import session from 'express-session';
 import type { Pool } from 'pg';
-import type { UtilisateurConnecte } from '@ged/commun';
+import type { Role, UtilisateurConnecte } from '@ged/commun';
 import { lireCompteConnecte } from '../services/authentification.js';
 import { ErreurHttp } from './erreurs.js';
 
@@ -63,4 +63,13 @@ export async function lireUtilisateurConnecte(
     throw new ErreurHttp(401, [{ code: '401', message: 'Connexion requise.' }]);
   }
   return utilisateur;
+}
+
+// Garde de rôle : vérifiée par le serveur à chaque requête, jamais seulement en cachant un bouton.
+export function exigerRole(utilisateur: UtilisateurConnecte, role: Role): void {
+  if (!utilisateur.roles.includes(role)) {
+    throw new ErreurHttp(403, [
+      { code: '403', message: 'Cette action est réservée à un autre rôle que le vôtre.' },
+    ]);
+  }
 }

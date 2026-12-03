@@ -2,7 +2,7 @@
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { creerAppTest, creerPoolTest, preparerBase } from './base.js';
-import { creerCompte, MOT_DE_PASSE_DE_TEST } from './comptesDeTest.js';
+import { creerCompte, MOT_DE_PASSE_DE_TEST, seConnecter } from './comptesDeTest.js';
 
 const pool = creerPoolTest();
 
@@ -20,10 +20,6 @@ const REPONSE_INSCRIPTION = {
 const IDENTIFIANTS_FAUX = {
   erreurs: [{ code: '401', message: 'E-mail ou mot de passe incorrect.' }],
 };
-
-function seConnecter(agent: request.Agent, email: string, motDePasse = MOT_DE_PASSE_DE_TEST) {
-  return agent.post('/api/auth/connexion').send({ email, motDePasse });
-}
 
 describe('POST /api/auth/inscription', () => {
   it('crée un compte en attente, sans rôle, et l’écrit dans l’historique', async () => {

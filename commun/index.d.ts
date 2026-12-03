@@ -2,9 +2,9 @@
 // compilation des deux côtés. Fichier de déclarations seulement, aucun code ne s'exécute.
 // Les valeurs de règles partagées sont dans regles.ts.
 
-// Les rôles restent définis une seule fois, dans le domaine de l'API.
-export type { Role } from '../api/src/domaine/comptes.js';
-import type { Role } from '../api/src/domaine/comptes.js';
+// Rôles, statuts et actions restent définis une seule fois, dans le domaine de l'API.
+export type { ActionCompte, Role, StatutCompte } from '../api/src/domaine/comptes.js';
+import type { ActionCompte, Role, StatutCompte } from '../api/src/domaine/comptes.js';
 
 // Une erreur au format unique de l'API : { erreurs: [{ code, champ, message }] }.
 export interface ErreurApi {
@@ -24,4 +24,28 @@ export interface UtilisateurConnecte {
   nom: string;
   email: string;
   roles: Role[];
+}
+
+// Une page d'une liste : toutes les listes de l'API sont paginées, 50 lignes au plus.
+export interface Page<T> {
+  elements: T[];
+  page: number;
+  limite: number;
+  total: number;
+}
+
+// Une ligne de GET /api/utilisateurs : actions contient seulement ce que l'administrateur
+// connecté peut faire sur ce compte ; l'écran affiche un bouton par action.
+export interface CompteAdministre {
+  id: number;
+  nom: string;
+  email: string;
+  statut: StatutCompte;
+  roles: Role[];
+  actions: ActionCompte[];
+}
+
+// Réponse de PATCH /api/utilisateurs/:id pour REINITIALISER_MOT_DE_PASSE : affiché une seule fois.
+export interface ReponseReinitialisation {
+  motDePasseProvisoire: string;
 }

@@ -1,0 +1,52 @@
+// Routes d'administration des comptes : liste, activation, rôles, désactivation, mot de passe.
+import { Router } from 'express';
+import type { Pool } from 'pg';
+import { z } from 'zod';
+import { ROLES } from '../domaine/comptes.js';
+import { listerComptes, modifierCompte } from '../services/comptes.js';
+import { exigerRole, lireUtilisateurConnecte } from './session.js';
+import { lireEntree, schemaIdentifiant, schemaPagination } from './validation.js';
+
+const champRoles = z
+  .array(z.enum(ROLES, { error: 'Rôle inconnu.' }), { error: 'Les rôles sont obligatoires.' })
+  .min(1, 'Choisissez au moins un rôle.')
+  // Un rôle coché deux fois n'en fait qu'un.
+  .transform((roles) => [...new Set(roles)]);
+
+const schemaModification = z.discriminatedUnion(
+  'action',
+  [
+    z.object({ action: z.literal('ACTIVER'), roles: champRoles }),
+    z.object({ action: z.literal('CHANGER_ROLES'), roles: champRoles }),
+    z.object({ action: z.literal('DESACTIVER') }),
+    z.object({ action: z.literal('REINITIALISER_MOT_DE_PASSE') }),
+  ],
+  { error: 'Action inconnue.' },
+);
+
+export function routeurUtilisateurs(pool: Pool): Router {
+  const routeur = Router();
+
+  routeur.get('/utilisateurs', async (req, res) => {
+    const moi = await lireUtilisateurConnecte(pool, req, res);
+    exigerRole(moi, 'ADMIN');
+    res.json(await listerComptes(pool, moi.id, lireEntree(schemaPagination, req.query)));
+  });
+
+  routeur.patch('/utilisateurs/:id', async (req, res) => {
+    const moi = await lireUtilisateurConnecte(pool, req, res);
+    exigerRole(moi, 'ADMIN');
+    const { id } = lireEntree(schemaIdentifiant, req.params);
+    const reinitialisation = await modifierCompte(
+      pool,
+      moi.id,
+      id,
+      lireEntree(schemaModification, req.body),
+    );
+    // Seule la réinitialisation a quelque chose à dire : le mot de passe provisoire.
+    if (reinitialisation === null) res.status(204).end();
+    else res.json(reinitialisation);
+  });
+
+  return routeur;
+}

@@ -47,8 +47,48 @@ export async function trouverParId(executeur: Executeur, id: number): Promise<Co
   return versCompte(resultat.rows[0]);
 }
 
+export interface PageDeComptes {
+  comptes: Compte[];
+  total: number;
+}
+
+// statutEnTete passe en premier (les comptes à activer), puis l'ordre alphabétique des noms.
+export async function lireComptes(
+  executeur: Executeur,
+  { page, limite, statutEnTete }: { page: number; limite: number; statutEnTete: StatutCompte },
+): Promise<PageDeComptes> {
+  const [lignes, compte] = await Promise.all([
+    executeur.query<LigneCompte>(
+      `${SELECT_COMPTE} GROUP BY u.id ORDER BY (u.statut = $1) DESC, u.nom, u.id LIMIT $2 OFFSET $3`,
+      [statutEnTete, limite, (page - 1) * limite],
+    ),
+    executeur.query<{ total: number }>('SELECT count(*)::int AS total FROM utilisateurs'),
+  ]);
+  return {
+    comptes: lignes.rows.map((ligne) => versCompteTrouve(ligne)),
+    total: uneLigne(compte).total,
+  };
+}
+
+// R7 appliquée aux comptes : 0 ligne modifiée = quelqu'un a changé le statut entre-temps.
+export async function changerStatut(
+  client: PoolClient,
+  id: number,
+  depuis: StatutCompte,
+  vers: StatutCompte,
+): Promise<boolean> {
+  const resultat = await client.query(
+    'UPDATE utilisateurs SET statut = $3 WHERE id = $1 AND statut = $2',
+    [id, depuis, vers],
+  );
+  return resultat.rowCount === 1;
+}
+
 function versCompte(ligne: LigneCompte | undefined): Compte | null {
-  if (ligne === undefined) return null;
+  return ligne === undefined ? null : versCompteTrouve(ligne);
+}
+
+function versCompteTrouve(ligne: LigneCompte): Compte {
   return {
     id: ligne.id,
     nom: ligne.nom,
@@ -72,12 +112,25 @@ export async function creerUtilisateur(
   utilisateur: NouvelUtilisateur,
 ): Promise<number> {
   const id = await insererUtilisateur(client, utilisateur);
+  await ajouterRoles(client, id, utilisateur.roles);
+  return id;
+}
+
+export async function remplacerRoles(
+  client: PoolClient,
+  id: number,
+  roles: readonly Role[],
+): Promise<void> {
+  await client.query('DELETE FROM utilisateur_roles WHERE utilisateur_id = $1', [id]);
+  await ajouterRoles(client, id, roles);
+}
+
+async function ajouterRoles(client: PoolClient, id: number, roles: readonly Role[]): Promise<void> {
   // unnest insère toutes les lignes de rôles en une requête, quel que soit leur nombre.
   await client.query(
     'INSERT INTO utilisateur_roles (utilisateur_id, role) SELECT $1, unnest($2::text[])',
-    [id, utilisateur.roles],
+    [id, roles],
   );
-  return id;
 }
 
 async function insererUtilisateur(

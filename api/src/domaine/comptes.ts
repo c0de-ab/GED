@@ -23,3 +23,77 @@ export function refuserSiConnexionImpossible(statut: StatutCompte): void {
     throw new ErreurMetier('INTERDIT', '403', 'Votre compte est désactivé.');
   }
 }
+
+export const ACTIONS_COMPTE = [
+  'ACTIVER',
+  'CHANGER_ROLES',
+  'DESACTIVER',
+  'REINITIALISER_MOT_DE_PASSE',
+] as const;
+export type ActionCompte = (typeof ACTIONS_COMPTE)[number];
+
+// Table des transitions d'un compte : seule source des actions possibles et de leur effet.
+const TRANSITIONS_COMPTE: Record<
+  ActionCompte,
+  { depuis: readonly StatutCompte[]; vers: StatutCompte }
+> = {
+  // Depuis DESACTIVE, c'est une réactivation : la personne revient, avec de nouveaux rôles.
+  ACTIVER: { depuis: ['EN_ATTENTE', 'DESACTIVE'], vers: 'ACTIF' },
+  CHANGER_ROLES: { depuis: ['ACTIF'], vers: 'ACTIF' },
+  DESACTIVER: { depuis: ['ACTIF'], vers: 'DESACTIVE' },
+  REINITIALISER_MOT_DE_PASSE: { depuis: ['ACTIF'], vers: 'ACTIF' },
+};
+
+const STATUTS_EN_TOUTES_LETTRES: Record<StatutCompte, string> = {
+  EN_ATTENTE: 'en attente',
+  ACTIF: 'actif',
+  DESACTIVE: 'désactivé',
+};
+
+// Personne n'agit sur son propre compte : il reste donc toujours au moins un administrateur.
+export function actionsPossibles(statut: StatutCompte, estSonCompte: boolean): ActionCompte[] {
+  if (estSonCompte) return [];
+  return ACTIONS_COMPTE.filter((action) => TRANSITIONS_COMPTE[action].depuis.includes(statut));
+}
+
+export function statutApres(statut: StatutCompte, action: ActionCompte): StatutCompte {
+  const transition = TRANSITIONS_COMPTE[action];
+  if (!transition.depuis.includes(statut)) {
+    throw new ErreurMetier(
+      'CONFLIT',
+      '409',
+      `Action impossible : le compte est ${STATUTS_EN_TOUTES_LETTRES[statut]}.`,
+    );
+  }
+  return transition.vers;
+}
+
+export function refuserSiSonCompte(acteurId: number, compteId: number): void {
+  if (acteurId === compteId) {
+    throw new ErreurMetier('INTERDIT', '403', 'Vous ne pouvez pas modifier votre propre compte.');
+  }
+}
+
+// Le responsable décide de l'accès au confidentiel : il ne valide pas aussi comme archiviste,
+// et il ne distribue pas les droits.
+const ROLES_INCOMPATIBLES: readonly { roles: readonly [Role, Role]; message: string }[] = [
+  {
+    roles: ['RESPONSABLE', 'ARCHIVISTE'],
+    message: 'Un responsable ne peut pas être aussi archiviste.',
+  },
+  {
+    roles: ['RESPONSABLE', 'ADMIN'],
+    message: 'Un responsable ne peut pas être aussi administrateur.',
+  },
+];
+
+export function refuserSiRolesIncompatibles(roles: readonly Role[]): void {
+  for (const {
+    roles: [premier, second],
+    message,
+  } of ROLES_INCOMPATIBLES) {
+    if (roles.includes(premier) && roles.includes(second)) {
+      throw new ErreurMetier('INVALIDE', '422', message, 'roles');
+    }
+  }
+}

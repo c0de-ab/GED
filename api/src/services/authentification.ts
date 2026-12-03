@@ -4,7 +4,7 @@ import type { Pool } from 'pg';
 import { refuserSiConnexionImpossible } from '../domaine/comptes.js';
 import { ErreurMetier } from '../domaine/erreurs.js';
 import { ajouterHistorique } from '../donnees/historique.js';
-import { fermerAutresSessions } from '../donnees/sessions.js';
+import { fermerSessions } from '../donnees/sessions.js';
 import { enTransaction } from '../donnees/transaction.js';
 import {
   creerUtilisateur,
@@ -88,7 +88,7 @@ export async function changerMotDePasse(
   await enTransaction(pool, async (client) => {
     await enregistrerMotDePasse(client, changement.utilisateurId, motDePasseHash);
     // Quelqu'un qui connaissait l'ancien mot de passe perd aussi la session qu'il avait ouverte.
-    await fermerAutresSessions(client, changement.utilisateurId, changement.sessionCourante);
+    await fermerSessions(client, changement.utilisateurId, changement.sessionCourante);
     await ajouterHistorique(client, {
       acteurId: changement.utilisateurId,
       action: 'CHANGER_MOT_DE_PASSE',
