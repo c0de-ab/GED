@@ -13,5 +13,13 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/preparation.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      // Point d'entrée qui ne fait que monter l'application testée.
+      exclude: ['src/main.tsx'],
+      // Un peu sous le niveau atteint : la CI échoue si la couverture recule.
+      thresholds: { lines: 90, statements: 88, functions: 85, branches: 80 },
+    },
   },
 });

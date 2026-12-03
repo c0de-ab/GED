@@ -1,4 +1,5 @@
 // Écran « Changer mon mot de passe » : l'actuel, puis le nouveau, saisi deux fois.
+import { LONGUEUR_MINIMALE_MOT_DE_PASSE } from '@ged/commun/regles';
 import { ArrowLeft } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 import { Link } from 'react-router';
@@ -71,8 +72,8 @@ export function MotDePasse() {
             libelle="Nouveau mot de passe"
             type="password"
             autoComplete="new-password"
-            placeholder="12 caractères au moins"
-            aide="12 caractères au moins."
+            placeholder={`${String(LONGUEUR_MINIMALE_MOT_DE_PASSE)} caractères au moins`}
+            aide={`${String(LONGUEUR_MINIMALE_MOT_DE_PASSE)} caractères au moins.`}
             valeur={nouveau}
             onChange={setNouveau}
             erreur={envoi.erreurDuChamp('nouveauMotDePasse')}

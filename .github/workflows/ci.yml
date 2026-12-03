@@ -1,4 +1,5 @@
-# À chaque envoi : lint, types et tests sur un vrai PostgreSQL, puis construction de l'image.
+# À chaque envoi : audit des dépendances, lint, types, tests et couverture sur un vrai PostgreSQL,
+# puis construction des images. Actions et images sont figées par empreinte ; Dependabot les met à jour.
 name: CI
 
 on:
@@ -10,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
         env:
           POSTGRES_USER: ged
           POSTGRES_PASSWORD: ged
@@ -25,15 +26,18 @@ jobs:
     env:
       TEST_DATABASE_URL: postgres://ged:ged@localhost:5432/ged_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Échoue si une dépendance a une faille connue, grave ou critique.
+      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      # Les tests, avec les seuils de couverture : la CI échoue si la couverture recule.
+      - run: npm run couverture
       - name: Construire l'image de l'API
         run: docker build -f api/Dockerfile .
       - name: Construire l'image de l'écran

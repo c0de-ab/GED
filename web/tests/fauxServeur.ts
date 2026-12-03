@@ -1,4 +1,5 @@
 // Remplace fetch par un faux serveur : chaque route répond ce que le test a prévu.
+import type { UtilisateurConnecte } from '@ged/commun';
 import { vi } from 'vitest';
 
 export interface ReponsePrevue {
@@ -27,7 +28,13 @@ export const PERSONNE_NON_CONNECTEE: ReponsePrevue = {
   corps: { erreurs: [{ code: '401', message: 'Connexion requise.' }] },
 };
 
-export const AWA = { id: 1, nom: 'Awa Diallo', email: 'awa@exemple.test', roles: ['DEMANDEUR'] };
+// Typé par commun/ : si la réponse de l'API change, ces tests ne compilent plus.
+export const AWA: UtilisateurConnecte = {
+  id: 1,
+  nom: 'Awa Diallo',
+  email: 'awa@exemple.test',
+  roles: ['DEMANDEUR'],
+};
 
 function prochaineReponse(
   routes: Record<string, ReponsePrevue | ReponsePrevue[]>,

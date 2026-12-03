@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import type { Pool } from 'pg';
 import { z } from 'zod';
+import { LONGUEUR_MINIMALE_MOT_DE_PASSE } from '../domaine/comptes.js';
 import { changerMotDePasse, inscrire, verifierIdentifiants } from '../services/authentification.js';
 import { ErreurHttp } from './erreurs.js';
 import { fermerSession, lireUtilisateurConnecte, ouvrirSession } from './session.js';
@@ -21,7 +22,10 @@ const champEmail = z
 // 128 au plus : un mot de passe immense ferait travailler argon2 pour rien.
 const champNouveauMotDePasse = z
   .string({ error: 'Le mot de passe est obligatoire.' })
-  .min(12, 'Le mot de passe doit faire au moins 12 caractères.')
+  .min(
+    LONGUEUR_MINIMALE_MOT_DE_PASSE,
+    `Le mot de passe doit faire au moins ${String(LONGUEUR_MINIMALE_MOT_DE_PASSE)} caractères.`,
+  )
   .max(128, 'Le mot de passe doit faire au plus 128 caractères.');
 
 const champMotDePasseSaisi = z

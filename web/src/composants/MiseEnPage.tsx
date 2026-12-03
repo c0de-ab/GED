@@ -1,7 +1,7 @@
 // Mise en page des écrans connectés : en-tête bleu marine avec le menu de l'utilisateur,
-// menu latéral, puis le contenu de la page.
-import { ChevronDown, House, KeyRound, LogOut } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+// menu latéral (tiroir sur mobile), puis le contenu de la page.
+import { ChevronDown, House, KeyRound, LogOut, Menu } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { seDeconnecter } from '../api/auth';
 import { useSession } from '../session/Session';
@@ -12,8 +12,30 @@ const ENTREE_MENU =
 
 export function MiseEnPage({ nom, children }: { nom: string; children: ReactNode }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
+  const [tiroirOuvert, setTiroirOuvert] = useState(false);
+  const zoneMenu = useRef<HTMLDivElement>(null);
   const { relire } = useSession();
   const naviguer = useNavigate();
+
+  // Échap ferme les menus ; un clic hors du menu utilisateur le ferme aussi.
+  useEffect(() => {
+    function surTouche(evenement: KeyboardEvent) {
+      if (evenement.key !== 'Escape') return;
+      setMenuOuvert(false);
+      setTiroirOuvert(false);
+    }
+    function surClic(evenement: PointerEvent) {
+      if (evenement.target instanceof Node && !zoneMenu.current?.contains(evenement.target)) {
+        setMenuOuvert(false);
+      }
+    }
+    document.addEventListener('keydown', surTouche);
+    document.addEventListener('pointerdown', surClic);
+    return () => {
+      document.removeEventListener('keydown', surTouche);
+      document.removeEventListener('pointerdown', surClic);
+    };
+  }, []);
 
   async function deconnecter() {
     // Même si l'appel échoue, la session relue dit où l'on en est vraiment.
@@ -25,10 +47,24 @@ export function MiseEnPage({ nom, children }: { nom: string; children: ReactNode
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 flex h-[56px] shrink-0 items-center justify-between bg-navy px-lg text-on-navy">
-        <Link to="/">
-          <Logo />
-        </Link>
-        <div className="relative">
+        <div className="flex items-center gap-md">
+          <button
+            type="button"
+            aria-label="Ouvrir le menu"
+            aria-expanded={tiroirOuvert}
+            aria-controls="menu-lateral"
+            onClick={() => {
+              setTiroirOuvert(!tiroirOuvert);
+            }}
+            className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-md hover:bg-navy-muted lg:hidden"
+          >
+            <Menu size={20} aria-hidden="true" />
+          </button>
+          <Link to="/">
+            <Logo />
+          </Link>
+        </div>
+        <div ref={zoneMenu} className="relative">
           <button
             type="button"
             aria-expanded={menuOuvert}
@@ -66,10 +102,16 @@ export function MiseEnPage({ nom, children }: { nom: string; children: ReactNode
       </header>
       <div className="flex flex-1">
         {/* Le menu ne contient que les pages qui existent ; chaque étape y ajoutera les siennes. */}
-        <aside className="hidden w-[240px] shrink-0 flex-col gap-xs border-r border-outline-subtle bg-surface p-md lg:flex">
+        <aside
+          id="menu-lateral"
+          className={`${tiroirOuvert ? 'fixed inset-y-0 top-[56px] left-0 z-20 flex' : 'hidden'} w-[240px] shrink-0 flex-col gap-xs border-r border-outline-subtle bg-surface p-md lg:static lg:flex`}
+        >
           <nav aria-label="Navigation principale" className="flex flex-col gap-xs">
             <NavLink
               to="/"
+              onClick={() => {
+                setTiroirOuvert(false);
+              }}
               className="flex items-center gap-sm rounded-md px-md py-sm text-label-lg text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container"
             >
               <House size={20} aria-hidden="true" />

@@ -1,5 +1,6 @@
 // Types des réponses de l'API, lus par api/ et par web/ : une réponse qui change casse la
 // compilation des deux côtés. Fichier de déclarations seulement, aucun code ne s'exécute.
+// Les valeurs de règles partagées sont dans regles.ts.
 
 // Les rôles restent définis une seule fois, dans le domaine de l'API.
 export type { Role } from '../api/src/domaine/comptes.js';

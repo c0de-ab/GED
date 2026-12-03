@@ -10,6 +10,14 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     // Une seule base de test pour tous les fichiers : ils ne doivent pas la vider en même temps.
     fileParallelism: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      // Points d'entrée qui ne font qu'appeler du code testé ; le démarrage est vérifié par Docker.
+      exclude: ['src/serveur.ts', 'src/migrer.ts', 'src/creerAdmin.ts'],
+      // Un peu sous le niveau atteint : la CI échoue si la couverture recule.
+      thresholds: { lines: 90, statements: 90, functions: 95, branches: 70 },
+    },
     env: {
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
       // Secret fixe : les tests n'ont pas besoin du vrai, et la CI n'a pas de fichier .env.

@@ -8,7 +8,8 @@
     "test": "vitest run",
     "dev": "tsx watch --env-file=../.env src/serveur.ts",
     "migrer": "tsx --env-file=../.env src/migrer.ts",
-    "creer-admin": "tsx --env-file=../.env src/creerAdmin.ts"
+    "creer-admin": "tsx --env-file=../.env src/creerAdmin.ts",
+    "couverture": "vitest run --coverage"
   },
   "dependencies": {
     "argon2": "^0.45.2",
@@ -28,9 +29,10 @@
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
 }

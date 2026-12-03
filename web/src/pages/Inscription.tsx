@@ -1,5 +1,6 @@
 // Écran d'inscription : le compte créé attend qu'un administrateur l'active.
 import { Circle, CircleCheck, Lock, Mail, User } from 'lucide-react';
+import { LONGUEUR_MINIMALE_MOT_DE_PASSE } from '@ged/commun/regles';
 import { useState, type SubmitEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { sInscrire } from '../api/auth';
@@ -9,9 +10,6 @@ import { CarteAcces } from '../composants/CarteAcces';
 import { Champ } from '../composants/Champ';
 import { useEnvoi } from '../hooks/useEnvoi';
 import { useSession } from '../session/Session';
-
-// Repris de la règle de l'API, pour cocher l'aide pendant la saisie ; l'API reste juge.
-const LONGUEUR_MINIMALE = 12;
 
 export function Inscription() {
   const { utilisateur } = useSession();
@@ -28,7 +26,7 @@ export function Inscription() {
     if (await envoi.envoyer(() => sInscrire(nom, email, motDePasse))) setEnregistree(true);
   }
 
-  const regleRespectee = motDePasse.length >= LONGUEUR_MINIMALE;
+  const regleRespectee = motDePasse.length >= LONGUEUR_MINIMALE_MOT_DE_PASSE;
 
   return (
     <CarteAcces question="Déjà inscrit ?" lien={{ vers: '/connexion', libelle: 'Se connecter' }}>
@@ -108,7 +106,7 @@ export function Inscription() {
                   ) : (
                     <Circle size={16} aria-hidden="true" />
                   )}
-                  {LONGUEUR_MINIMALE} caractères au moins
+                  {LONGUEUR_MINIMALE_MOT_DE_PASSE} caractères au moins
                   {regleRespectee && <span className="sr-only"> : respecté</span>}
                 </span>
               }
