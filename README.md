@@ -1,0 +1,45 @@
+# GED des archives
+
+Application de gestion des archives papier : elle relie chaque document scanné à son original, rangé dans une boîte à un emplacement précis de la salle, et trace chaque sortie.
+
+## Lancer l'application
+
+Prérequis : Docker.
+
+```sh
+cp .env.example .env    # puis choisir un mot de passe dans .env
+docker compose up --build
+```
+
+L'API répond sur <http://localhost:3000/api/health>.
+
+## Développer
+
+Prérequis : Node.js 24 et Docker.
+
+```sh
+npm install
+docker compose up -d db     # la base seule
+npm run migrer -w api       # applique les migrations
+npm run dev -w api          # l'API, relancée à chaque modification
+```
+
+## Vérifier
+
+```sh
+npm run lint        # ESLint et Prettier, zéro avertissement
+npm run typecheck   # TypeScript strict
+npm test            # tests sur la base ged_test
+```
+
+La CI lance ces trois commandes à chaque envoi.
+
+## Organisation
+
+| Dossier             | Rôle                                                          |
+| ------------------- | ------------------------------------------------------------- |
+| `api/src/routes/`   | Lisent la requête, vérifient les droits, appellent un service |
+| `api/src/services/` | Une action, une transaction                                   |
+| `api/src/domaine/`  | Règles métier, sans Express ni SQL                            |
+| `api/src/donnees/`  | Tout le SQL, un fichier par table                             |
+| `api/migrations/`   | Fichiers SQL numérotés, appliqués dans l'ordre                |

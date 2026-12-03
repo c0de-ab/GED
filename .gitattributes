@@ -1,0 +1,2 @@
+# Fins de ligne Unix partout, sous Windows comme dans la CI : Prettier les exige.
+* text=auto eol=lf

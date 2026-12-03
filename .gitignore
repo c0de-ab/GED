@@ -1,0 +1,16 @@
+# Seul le README est poussé dans Git : tous les autres fichiers Markdown restent sur mon poste
+*.md
+!README.md
+
+# Dépendances et fichiers générés
+node_modules/
+dist/
+coverage/
+
+# Secrets : seul le modèle .env.example est poussé
+.env
+.env.*
+!.env.example
+
+# Réglages locaux de l'agent
+.claude/

@@ -1,0 +1,38 @@
+# À chaque envoi : lint, types et tests sur un vrai PostgreSQL, puis construction de l'image.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ged
+          POSTGRES_PASSWORD: ged
+          POSTGRES_DB: ged_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ged -d ged_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgres://ged:ged@localhost:5432/ged_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Construire l'image de l'API
+        run: docker build -f api/Dockerfile .

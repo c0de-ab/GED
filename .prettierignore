@@ -1,0 +1,7 @@
+dist/
+coverage/
+package-lock.json
+
+# Documents de travail locaux : seul le README est vérifié
+*.md
+!README.md
