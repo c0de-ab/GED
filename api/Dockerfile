@@ -4,8 +4,11 @@
 FROM node:24-alpine AS compilation
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
+COPY commun/package.json commun/
 COPY api/package.json api/
+COPY web/package.json web/
 RUN npm ci --workspace api
+COPY commun/ commun/
 COPY api/ api/
 RUN npm run build --workspace api
 
@@ -14,7 +17,9 @@ FROM node:24-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY commun/package.json commun/
 COPY api/package.json api/
+COPY web/package.json web/
 RUN npm ci --workspace api --omit=dev && npm cache clean --force
 COPY --from=compilation /app/api/dist api/dist
 COPY api/migrations api/migrations

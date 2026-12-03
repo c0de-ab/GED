@@ -1,0 +1,66 @@
+/* Seul endroit où sont définis couleurs, textes et espacements : le système de design de la GED. */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  /* Les couleurs par défaut de Tailwind sont retirées : seules celles du système de design existent. */
+  --color-*: initial;
+  --color-primary: #1769aa;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #e9f1ff;
+  --color-on-primary-container: #003257;
+  --color-navy: #142b4a;
+  --color-on-navy: #ffffff;
+  --color-navy-muted: #324768;
+  --color-accent: #20a6a6;
+  --color-background: #f4f7fa;
+  --color-surface: #ffffff;
+  --color-on-surface: #263445;
+  --color-surface-subtle: #f8fafc;
+  --color-on-surface-variant: #515f72;
+  --color-outline: #cbd5e1;
+  --color-outline-subtle: #e2e8f0;
+  --color-success: #15803d;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+  --color-warning: #b45309;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffedea;
+  --color-on-error-container: #690005;
+
+  --font-sans: 'Inter Variable', sans-serif;
+
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 500;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+}

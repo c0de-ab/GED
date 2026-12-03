@@ -14,3 +14,6 @@ coverage/
 
 # Réglages locaux de l'agent
 .claude/
+
+# Maquettes du design (export Stitch) : elles restent sur mon poste
+maquettes/

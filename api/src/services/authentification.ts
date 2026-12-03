@@ -1,6 +1,7 @@
 // Inscription, connexion, changement de mot de passe et relecture du compte connecté.
+import type { UtilisateurConnecte } from '@ged/commun';
 import type { Pool } from 'pg';
-import { refuserSiConnexionImpossible, type Role } from '../domaine/comptes.js';
+import { refuserSiConnexionImpossible } from '../domaine/comptes.js';
 import { ErreurMetier } from '../domaine/erreurs.js';
 import { ajouterHistorique } from '../donnees/historique.js';
 import { fermerAutresSessions } from '../donnees/sessions.js';
@@ -13,13 +14,6 @@ import {
   type Compte,
 } from '../donnees/utilisateurs.js';
 import { hacherMotDePasse, verifierMotDePasse } from './motsDePasse.js';
-
-export interface UtilisateurConnecte {
-  id: number;
-  nom: string;
-  email: string;
-  roles: Role[];
-}
 
 export interface Inscription {
   nom: string;

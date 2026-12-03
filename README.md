@@ -11,7 +11,7 @@ cp .env.example .env    # puis remplir POSTGRES_PASSWORD et SESSION_SECRET
 docker compose up --build
 ```
 
-L'API répond sur <http://localhost:3000/api/health>.
+L'application s'ouvre sur <http://localhost:8080> (port réglable par `PORT_WEB` dans `.env`). nginx y sert l'écran et transmet `/api` à l'API, qui n'est pas exposée directement.
 
 Créer le premier administrateur, une seule fois :
 
@@ -30,6 +30,7 @@ npm install
 docker compose up -d db     # la base seule
 npm run migrer -w api       # applique les migrations
 npm run dev -w api          # l'API, relancée à chaque modification
+npm run dev -w web          # l'écran sur http://localhost:5173, /api transmis à l'API
 npm run creer-admin -w api -- --nom "Prénom Nom" --email "admin@exemple.test"
 ```
 
@@ -38,7 +39,7 @@ npm run creer-admin -w api -- --nom "Prénom Nom" --email "admin@exemple.test"
 ```sh
 npm run lint        # ESLint et Prettier, zéro avertissement
 npm run typecheck   # TypeScript strict
-npm test            # tests sur la base ged_test
+npm test            # API sur la base ged_test, écran avec un faux serveur
 ```
 
 La CI lance ces trois commandes à chaque envoi.
@@ -50,10 +51,14 @@ La CI lance ces trois commandes à chaque envoi.
 
 ## Organisation
 
-| Dossier             | Rôle                                                          |
-| ------------------- | ------------------------------------------------------------- |
-| `api/src/routes/`   | Lisent la requête, vérifient les droits, appellent un service |
-| `api/src/services/` | Une action, une transaction                                   |
-| `api/src/domaine/`  | Règles métier, sans Express ni SQL                            |
-| `api/src/donnees/`  | Tout le SQL, un fichier par table                             |
-| `api/migrations/`   | Fichiers SQL numérotés, appliqués dans l'ordre                |
+| Dossier               | Rôle                                                          |
+| --------------------- | ------------------------------------------------------------- |
+| `api/src/routes/`     | Lisent la requête, vérifient les droits, appellent un service |
+| `api/src/services/`   | Une action, une transaction                                   |
+| `api/src/domaine/`    | Règles métier, sans Express ni SQL                            |
+| `api/src/donnees/`    | Tout le SQL, un fichier par table                             |
+| `api/migrations/`     | Fichiers SQL numérotés, appliqués dans l'ordre                |
+| `commun/`             | Types des réponses de l'API, lus par l'API et par l'écran     |
+| `web/src/pages/`      | Une page par écran, construite avec les composants            |
+| `web/src/composants/` | Composants du système de design, écrits une seule fois        |
+| `web/src/styles.css`  | Thème : seules couleurs, tailles et espacements permis        |

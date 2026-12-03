@@ -14,6 +14,9 @@ export interface DependancesApp {
 
 export function creerApp({ pool, secretSession }: DependancesApp): express.Express {
   const app = express();
+  // Un seul relais devant l'API (Vite en développement, nginx en production) : son en-tête
+  // X-Forwarded-For donne la vraie adresse, et la limite des tentatives vaut par personne.
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
   app.use('/api', routeurSante(pool));

@@ -1,13 +1,7 @@
 // Seul endroit qui produit le format d'erreur de l'API : { erreurs: [{ code, champ, message }] }.
+import type { ErreurApi } from '@ged/commun';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ErreurMetier, type NatureErreur } from '../domaine/erreurs.js';
-
-export interface ErreurApi {
-  // Numéro de la règle (R1 à R10), ou code HTTP quand aucune règle n'est en cause.
-  code: string;
-  champ?: string;
-  message: string;
-}
 
 // Sans champ en cause, la propriété est absente de la réponse plutôt que vide.
 export function erreurApi(code: string, message: string, champ?: string): ErreurApi {

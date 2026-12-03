@@ -36,3 +36,5 @@ jobs:
       - run: npm test
       - name: Construire l'image de l'API
         run: docker build -f api/Dockerfile .
+      - name: Construire l'image de l'écran
+        run: docker build -f web/Dockerfile .

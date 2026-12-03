@@ -172,6 +172,23 @@ describe('POST /api/auth/connexion', () => {
   });
 });
 
+describe('limite des tentatives derrière le relais', () => {
+  it('compte les tentatives par adresse transmise par le relais', async () => {
+    const app = creerAppTest(pool);
+    const depuis = (adresse: string) =>
+      request(app)
+        .post('/api/auth/connexion')
+        .set('X-Forwarded-For', adresse)
+        .send({ email: 'inconnu@exemple.test', motDePasse: 'x' });
+    for (let essai = 1; essai <= 10; essai++) {
+      expect((await depuis('203.0.113.1')).status).toBe(401);
+    }
+
+    expect((await depuis('203.0.113.1')).status).toBe(429);
+    expect((await depuis('203.0.113.2')).status).toBe(401);
+  });
+});
+
 describe('GET /api/auth/moi et POST /api/auth/deconnexion', () => {
   it('répond 401 sans session', async () => {
     const reponse = await request(creerAppTest(pool)).get('/api/auth/moi');

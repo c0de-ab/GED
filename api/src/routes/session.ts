@@ -4,7 +4,8 @@ import connectPgSimple from 'connect-pg-simple';
 import type { Request, RequestHandler, Response } from 'express';
 import session from 'express-session';
 import type { Pool } from 'pg';
-import { lireCompteConnecte, type UtilisateurConnecte } from '../services/authentification.js';
+import type { UtilisateurConnecte } from '@ged/commun';
+import { lireCompteConnecte } from '../services/authentification.js';
 import { ErreurHttp } from './erreurs.js';
 
 // La session ne garde que l'identifiant : le compte est relu en base à chaque requête.
