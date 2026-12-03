@@ -19,7 +19,7 @@ Créer le premier administrateur, une seule fois :
 docker compose exec api node dist/creerAdmin.js --nom "Prénom Nom" --email "admin@exemple.test"
 ```
 
-Le script affiche un mot de passe temporaire, à changer à la première connexion.
+Le script affiche le mot de passe une seule fois : à ranger dans un gestionnaire de mots de passe.
 
 ## Développer
 

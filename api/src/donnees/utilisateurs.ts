@@ -9,7 +9,6 @@ export interface NouvelUtilisateur {
   email: string;
   motDePasseHash: string;
   statut: StatutCompte;
-  motDePasseAChanger: boolean;
   roles: readonly Role[];
 }
 
@@ -32,15 +31,9 @@ async function insererUtilisateur(
 ): Promise<number> {
   try {
     const resultat = await client.query<{ id: number }>(
-      `INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, statut, mot_de_passe_a_changer)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [
-        utilisateur.nom,
-        utilisateur.email,
-        utilisateur.motDePasseHash,
-        utilisateur.statut,
-        utilisateur.motDePasseAChanger,
-      ],
+      `INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, statut)
+       VALUES ($1, $2, $3, $4) RETURNING id`,
+      [utilisateur.nom, utilisateur.email, utilisateur.motDePasseHash, utilisateur.statut],
     );
     return uneLigne(resultat).id;
   } catch (erreur) {

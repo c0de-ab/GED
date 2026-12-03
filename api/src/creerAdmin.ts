@@ -22,10 +22,10 @@ const { nom, email } = lecture.data;
 
 const pool = creerPool(lireConfig().urlBase);
 try {
-  const { id, motDePasseTemporaire } = await creerAdministrateur(pool, nom, email);
+  const { id, motDePasse } = await creerAdministrateur(pool, nom, email);
   console.log(`Administrateur n° ${String(id)} créé pour ${email}.`);
-  console.log(`Mot de passe temporaire, affiché une seule fois : ${motDePasseTemporaire}`);
-  console.log('Il devra être changé à la première connexion.');
+  console.log(`Mot de passe, affiché une seule fois : ${motDePasse}`);
+  console.log('À ranger tout de suite dans un gestionnaire de mots de passe.');
 } catch (erreur) {
   // Un refus métier, comme un e-mail déjà pris, se lit sans pile d'appels.
   if (!(erreur instanceof ErreurMetier)) throw erreur;

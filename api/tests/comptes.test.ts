@@ -18,22 +18,18 @@ async function compterHistorique(): Promise<number> {
 }
 
 describe('creerAdministrateur', () => {
-  it('crée un compte actif, administrateur, au mot de passe à changer', async () => {
-    const { id, motDePasseTemporaire } = await creerAdministrateur(pool, 'Awa', 'awa@exemple.test');
+  it('crée un compte actif, administrateur, au mot de passe haché', async () => {
+    const { id, motDePasse } = await creerAdministrateur(pool, 'Awa', 'awa@exemple.test');
 
-    const compte = await pool.query<{
-      statut: string;
-      mot_de_passe_a_changer: boolean;
-      mot_de_passe_hash: string;
-    }>('SELECT statut, mot_de_passe_a_changer, mot_de_passe_hash FROM utilisateurs WHERE id = $1', [
-      id,
-    ]);
+    const compte = await pool.query<{ statut: string; mot_de_passe_hash: string }>(
+      'SELECT statut, mot_de_passe_hash FROM utilisateurs WHERE id = $1',
+      [id],
+    );
     const ligne = compte.rows[0];
     expect(ligne?.statut).toBe('ACTIF');
-    expect(ligne?.mot_de_passe_a_changer).toBe(true);
     // Le mot de passe n'est pas gardé tel quel, mais le hash le reconnaît.
-    expect(ligne?.mot_de_passe_hash).not.toContain(motDePasseTemporaire);
-    expect(await argon2.verify(ligne?.mot_de_passe_hash ?? '', motDePasseTemporaire)).toBe(true);
+    expect(ligne?.mot_de_passe_hash).not.toContain(motDePasse);
+    expect(await argon2.verify(ligne?.mot_de_passe_hash ?? '', motDePasse)).toBe(true);
 
     const roles = await pool.query<{ role: string }>(
       'SELECT role FROM utilisateur_roles WHERE utilisateur_id = $1',

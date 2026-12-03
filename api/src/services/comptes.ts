@@ -3,12 +3,12 @@ import type { Pool } from 'pg';
 import { ajouterHistorique } from '../donnees/historique.js';
 import { enTransaction } from '../donnees/transaction.js';
 import { creerUtilisateur } from '../donnees/utilisateurs.js';
-import { genererMotDePasseTemporaire, hacherMotDePasse } from './motsDePasse.js';
+import { genererMotDePasse, hacherMotDePasse } from './motsDePasse.js';
 
 export interface AdministrateurCree {
   id: number;
-  // Affiché une seule fois par le script, puis à changer à la première connexion.
-  motDePasseTemporaire: string;
+  // Affiché une seule fois par le script ; seul son hash est gardé en base.
+  motDePasse: string;
 }
 
 export async function creerAdministrateur(
@@ -16,16 +16,15 @@ export async function creerAdministrateur(
   nom: string,
   email: string,
 ): Promise<AdministrateurCree> {
-  const motDePasseTemporaire = genererMotDePasseTemporaire();
+  const motDePasse = genererMotDePasse();
   // Hacher avant d'ouvrir la transaction : argon2 prend du temps, la connexion reste libre.
-  const motDePasseHash = await hacherMotDePasse(motDePasseTemporaire);
+  const motDePasseHash = await hacherMotDePasse(motDePasse);
   const id = await enTransaction(pool, async (client) => {
     const nouvelId = await creerUtilisateur(client, {
       nom,
       email,
       motDePasseHash,
       statut: 'ACTIF',
-      motDePasseAChanger: true,
       roles: ['ADMIN'],
     });
     // acteurId null : le premier administrateur est créé par un script, pas par une personne.
@@ -38,5 +37,5 @@ export async function creerAdministrateur(
     });
     return nouvelId;
   });
-  return { id, motDePasseTemporaire };
+  return { id, motDePasse };
 }

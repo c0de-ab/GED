@@ -8,6 +8,6 @@ export function hacherMotDePasse(motDePasse: string): Promise<string> {
 }
 
 // 15 octets aléatoires donnent 20 caractères lisibles, sans caractère ambigu pour une URL.
-export function genererMotDePasseTemporaire(): string {
+export function genererMotDePasse(): string {
   return randomBytes(15).toString('base64url');
 }
