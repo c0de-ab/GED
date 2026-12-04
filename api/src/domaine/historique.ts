@@ -7,6 +7,9 @@ export type ActionHistorique =
   | 'ACTIVER_COMPTE'
   | 'CHANGER_ROLES'
   | 'DESACTIVER_COMPTE'
-  | 'REINITIALISER_MOT_DE_PASSE';
+  | 'REINITIALISER_MOT_DE_PASSE'
+  | 'CREER_RACK'
+  | 'CREER_BOITE'
+  | 'DEPLACER_BOITE';
 
-export type TypeObjet = 'UTILISATEUR';
+export type TypeObjet = 'UTILISATEUR' | 'RACK' | 'BOITE';

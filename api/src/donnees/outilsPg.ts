@@ -11,13 +11,12 @@ export function uneLigne<T extends QueryResultRow>(resultat: QueryResult<T>): T 
   return ligne;
 }
 
-// 23505 est le code PostgreSQL d'une valeur unique en double ; le nom dit quelle contrainte.
-export function estViolationUnicite(erreur: unknown, contrainte: string): boolean {
+// Une contrainte violée, reconnue par son nom : chaque contrainte porte un nom unique (pk_, fk_,
+// uq_, ck_), qui dit à lui seul laquelle a refusé l'écriture.
+export function estViolation(erreur: unknown, contrainte: string): boolean {
   return (
     typeof erreur === 'object' &&
     erreur !== null &&
-    'code' in erreur &&
-    erreur.code === '23505' &&
     'constraint' in erreur &&
     erreur.constraint === contrainte
   );

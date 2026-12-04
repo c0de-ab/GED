@@ -2,7 +2,7 @@
 import type { PoolClient } from 'pg';
 import type { Role, StatutCompte } from '../domaine/comptes.js';
 import { ErreurMetier } from '../domaine/erreurs.js';
-import { estViolationUnicite, uneLigne, type Executeur } from './outilsPg.js';
+import { estViolation, uneLigne, type Executeur } from './outilsPg.js';
 
 export interface Compte {
   id: number;
@@ -156,7 +156,7 @@ async function insererUtilisateur(
     );
     return uneLigne(resultat).id;
   } catch (erreur) {
-    if (estViolationUnicite(erreur, 'uq_utilisateurs_email')) {
+    if (estViolation(erreur, 'uq_utilisateurs_email')) {
       throw new ErreurMetier('CONFLIT', '409', 'Un compte existe déjà avec cet e-mail.', 'email');
     }
     throw erreur;

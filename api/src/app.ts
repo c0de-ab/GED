@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import type { Pool } from 'pg';
 import { routeurAuth } from './routes/auth.js';
 import { gererErreurs, routeIntrouvable } from './routes/erreurs.js';
+import { routeurSalle } from './routes/salle.js';
 import { routeurSante } from './routes/sante.js';
 import { middlewareSession } from './routes/session.js';
 import { routeurUtilisateurs } from './routes/utilisateurs.js';
@@ -26,6 +27,7 @@ export function creerApp({ pool, secretSession }: DependancesApp): express.Expre
     middlewareSession(pool, secretSession),
     routeurAuth(pool),
     routeurUtilisateurs(pool),
+    routeurSalle(pool),
   );
   app.use(routeIntrouvable);
   app.use(gererErreurs);

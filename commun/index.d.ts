@@ -65,3 +65,49 @@ export type ModificationCompte =
 export interface ReponseReinitialisation {
   motDePasseProvisoire: string;
 }
+
+// Réponse d'une création (POST) : l'identifiant de ce qui vient d'être créé.
+export interface ReponseCreation {
+  id: number;
+}
+
+// Une ligne de GET /api/racks : le rack et son taux d'occupation.
+export interface RackResume {
+  id: number;
+  code: string;
+  nbNiveaux: number;
+  emplacementsParNiveau: number;
+  nbEmplacements: number;
+  nbOccupes: number;
+}
+
+// Une boîte vue depuis un emplacement, ou un emplacement vu depuis une boîte : le code suffit.
+export interface Reference {
+  id: number;
+  code: string;
+}
+
+// Un emplacement de GET /api/racks/:id ; code au format R2-N3-E5.
+export interface EmplacementDuRack {
+  id: number;
+  code: string;
+  niveau: number;
+  numero: number;
+  boite: Reference | null;
+}
+
+export interface RackDetail {
+  id: number;
+  code: string;
+  nbNiveaux: number;
+  emplacementsParNiveau: number;
+  emplacements: EmplacementDuRack[];
+}
+
+// Une ligne de GET /api/boites : emplacement null tant que la boîte est « à ranger ».
+export interface Boite {
+  id: number;
+  code: string;
+  intitule: string;
+  emplacement: Reference | null;
+}
