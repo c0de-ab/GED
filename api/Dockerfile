@@ -1,7 +1,7 @@
 # Image de l'API, construite depuis la racine du projet (docker compose s'en charge).
 
 # 1. Compilation du TypeScript
-FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS compilation
+FROM node:25-alpine@sha256:bdf2cca6fe3dabd014ea60163eca3f0f7015fbd5c7ee1b0e9ccb4ced6eb02ef4 AS compilation
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY commun/package.json commun/
@@ -13,7 +13,7 @@ COPY api/ api/
 RUN npm run build --workspace api
 
 # 2. Image finale : dépendances de production et JavaScript compilé seulement
-FROM node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c
+FROM node:25-alpine@sha256:bdf2cca6fe3dabd014ea60163eca3f0f7015fbd5c7ee1b0e9ccb4ced6eb02ef4
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./
