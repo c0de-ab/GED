@@ -33,7 +33,7 @@ export function MotDePasse() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[560px] flex-col gap-lg">
+    <div className="flex max-w-[560px] flex-col gap-lg">
       <div className="flex flex-col gap-xs">
         <Link
           to="/"

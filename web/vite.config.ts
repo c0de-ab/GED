@@ -1,10 +1,13 @@
 // Serveur de développement, construction de l'écran et configuration des tests.
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Le même raccourci @/ que dans tsconfig.json.
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     // Une seule origine : le navigateur appelle /api ici, Vite transmet à l'API locale.
     proxy: { '/api': 'http://localhost:3000' },

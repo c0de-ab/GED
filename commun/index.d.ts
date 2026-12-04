@@ -45,6 +45,11 @@ export interface CompteAdministre {
   actions: ActionCompte[];
 }
 
+// Corps de PATCH /api/utilisateurs/:id : une action, avec les rôles quand elle en attribue.
+export type ModificationCompte =
+  | { action: 'ACTIVER' | 'CHANGER_ROLES'; roles: Role[] }
+  | { action: 'DESACTIVER' | 'REINITIALISER_MOT_DE_PASSE' };
+
 // Réponse de PATCH /api/utilisateurs/:id pour REINITIALISER_MOT_DE_PASSE : affiché une seule fois.
 export interface ReponseReinitialisation {
   motDePasseProvisoire: string;

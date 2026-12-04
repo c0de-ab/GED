@@ -91,6 +91,21 @@ describe('GET /api/utilisateurs', () => {
     expect((reponse.body as Page<CompteAdministre>).elements).toHaveLength(1);
   });
 
+  it('filtre par statut, ce qui donne le nombre de comptes en attente', async () => {
+    const { agent } = await administrateur();
+    await compte('a@exemple.test', 'EN_ATTENTE');
+    await compte('b@exemple.test', 'EN_ATTENTE');
+
+    const reponse = await agent.get('/api/utilisateurs?statut=EN_ATTENTE&limite=1');
+    const inconnu = await agent.get('/api/utilisateurs?statut=PERDU');
+
+    expect(reponse.body).toMatchObject({ total: 2 });
+    expect((reponse.body as Page<CompteAdministre>).elements).toEqual([
+      expect.objectContaining({ statut: 'EN_ATTENTE' }),
+    ]);
+    expect(inconnu.status).toBe(400);
+  });
+
   it('refuse plus de 50 lignes par page', async () => {
     const { agent } = await administrateur();
 

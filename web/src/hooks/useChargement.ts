@@ -17,7 +17,8 @@ interface Etat<T> {
   erreur: unknown;
 }
 
-// charger doit rester la même fonction d'un rendu à l'autre (définie hors du composant).
+// charger doit rester la même fonction d'un rendu à l'autre : définie hors du composant, ou
+// par useCallback quand elle dépend d'un paramètre (la page lue, par exemple).
 export function useChargement<T>(charger: () => Promise<T>): Chargement<T> {
   const [etat, setEtat] = useState<Etat<T>>({
     etat: 'chargement',

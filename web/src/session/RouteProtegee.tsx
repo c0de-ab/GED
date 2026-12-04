@@ -24,7 +24,7 @@ export function RouteProtegee() {
   if (utilisateur === null)
     return <Navigate to="/connexion" replace state={{ depuis: pathname }} />;
   return (
-    <MiseEnPage nom={utilisateur.nom}>
+    <MiseEnPage utilisateur={utilisateur}>
       <Outlet />
     </MiseEnPage>
   );

@@ -16,7 +16,7 @@ const SERVEUR_MUET = 'Le serveur ne répond pas. Réessayez dans un instant.';
 const ERREUR_INATTENDUE = 'Une erreur inattendue est survenue. Réessayez dans un instant.';
 
 export async function envoyer(
-  methode: 'GET' | 'POST',
+  methode: 'GET' | 'POST' | 'PATCH',
   chemin: string,
   corps?: unknown,
 ): Promise<Response> {

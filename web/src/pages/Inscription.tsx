@@ -5,6 +5,7 @@ import { useState, type SubmitEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { sInscrire } from '../api/auth';
 import { Bandeau } from '../composants/Bandeau';
+import { variantesBouton } from '../composants/ui/button';
 import { BoutonPrincipal } from '../composants/BoutonPrincipal';
 import { CarteAcces } from '../composants/CarteAcces';
 import { Champ } from '../composants/Champ';
@@ -45,10 +46,7 @@ export function Inscription() {
             </p>
             <p>Vous pourrez vous connecter dès que vos droits auront été attribués.</p>
           </Bandeau>
-          <Link
-            to="/connexion"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-outline bg-surface px-md py-sm text-label-lg text-navy hover:bg-surface-subtle lg:min-h-[40px]"
-          >
+          <Link to="/connexion" className={variantesBouton({ variant: 'contour' })}>
             Retour à la connexion
           </Link>
         </div>

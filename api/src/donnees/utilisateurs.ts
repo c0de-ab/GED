@@ -52,17 +52,28 @@ export interface PageDeComptes {
   total: number;
 }
 
-// statutEnTete passe en premier (les comptes à activer), puis l'ordre alphabétique des noms.
+// statut filtre la liste quand il est donné. statutEnTete passe en premier (les comptes à
+// activer), puis l'ordre alphabétique des noms.
 export async function lireComptes(
   executeur: Executeur,
-  { page, limite, statutEnTete }: { page: number; limite: number; statutEnTete: StatutCompte },
+  {
+    page,
+    limite,
+    statut,
+    statutEnTete,
+  }: { page: number; limite: number; statut: StatutCompte | undefined; statutEnTete: StatutCompte },
 ): Promise<PageDeComptes> {
+  const filtre = statut ?? null;
   const [lignes, compte] = await Promise.all([
     executeur.query<LigneCompte>(
-      `${SELECT_COMPTE} GROUP BY u.id ORDER BY (u.statut = $1) DESC, u.nom, u.id LIMIT $2 OFFSET $3`,
-      [statutEnTete, limite, (page - 1) * limite],
+      `${SELECT_COMPTE} WHERE ($4::text IS NULL OR u.statut = $4) GROUP BY u.id
+        ORDER BY (u.statut = $1) DESC, u.nom, u.id LIMIT $2 OFFSET $3`,
+      [statutEnTete, limite, (page - 1) * limite, filtre],
     ),
-    executeur.query<{ total: number }>('SELECT count(*)::int AS total FROM utilisateurs'),
+    executeur.query<{ total: number }>(
+      'SELECT count(*)::int AS total FROM utilisateurs WHERE ($1::text IS NULL OR statut = $1)',
+      [filtre],
+    ),
   ]);
   return {
     comptes: lignes.rows.map((ligne) => versCompteTrouve(ligne)),

@@ -1,6 +1,8 @@
 /* Seul endroit où sont définis couleurs, textes et espacements : le système de design de la GED. */
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
+/* Courtes animations d'ouverture des fenêtres (shadcn/ui). */
+@import 'tw-animate-css';
 
 @theme {
   /* Les couleurs par défaut de Tailwind sont retirées : seules celles du système de design existent. */
@@ -27,8 +29,11 @@
   --color-warning-container: #fef3c7;
   --color-on-warning-container: #78350f;
   --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
   --color-error-container: #ffedea;
   --color-on-error-container: #690005;
+  --color-neutral-container: #eaf1ff;
+  --color-on-neutral-container: #3a485a;
 
   --font-sans: 'Inter Variable', sans-serif;
 

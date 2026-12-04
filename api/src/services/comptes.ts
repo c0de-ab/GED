@@ -1,5 +1,10 @@
 // Actions sur les comptes : chacune dans une transaction, historique compris (R10).
-import type { CompteAdministre, Page, ReponseReinitialisation } from '@ged/commun';
+import type {
+  CompteAdministre,
+  ModificationCompte,
+  Page,
+  ReponseReinitialisation,
+} from '@ged/commun';
 import type { Pool, PoolClient } from 'pg';
 import {
   actionsPossibles,
@@ -7,7 +12,7 @@ import {
   refuserSiSonCompte,
   statutApres,
   type ActionCompte,
-  type Role,
+  type StatutCompte,
 } from '../domaine/comptes.js';
 import { ErreurMetier } from '../domaine/erreurs.js';
 import type { ActionHistorique } from '../domaine/historique.js';
@@ -63,10 +68,15 @@ export async function creerAdministrateur(
 export async function listerComptes(
   pool: Pool,
   acteurId: number,
-  { page, limite }: { page: number; limite: number },
+  { page, limite, statut }: { page: number; limite: number; statut: StatutCompte | undefined },
 ): Promise<Page<CompteAdministre>> {
   // Les comptes à activer d'abord : c'est la tâche de l'administrateur qui arrive.
-  const { comptes, total } = await lireComptes(pool, { page, limite, statutEnTete: 'EN_ATTENTE' });
+  const { comptes, total } = await lireComptes(pool, {
+    page,
+    limite,
+    statut,
+    statutEnTete: 'EN_ATTENTE',
+  });
   return {
     elements: comptes.map(({ id, nom, email, statut, roles }) => ({
       id,
@@ -82,10 +92,6 @@ export async function listerComptes(
   };
 }
 
-export type Modification =
-  | { action: 'ACTIVER' | 'CHANGER_ROLES'; roles: Role[] }
-  | { action: 'DESACTIVER' | 'REINITIALISER_MOT_DE_PASSE' };
-
 const ACTION_HISTORIQUE: Record<ActionCompte, ActionHistorique> = {
   ACTIVER: 'ACTIVER_COMPTE',
   CHANGER_ROLES: 'CHANGER_ROLES',
@@ -99,7 +105,7 @@ export async function modifierCompte(
   pool: Pool,
   acteurId: number,
   compteId: number,
-  modification: Modification,
+  modification: ModificationCompte,
 ): Promise<ReponseReinitialisation | null> {
   refuserSiSonCompte(acteurId, compteId);
   if ('roles' in modification) refuserSiRolesIncompatibles(modification.roles);
@@ -125,7 +131,7 @@ export async function modifierCompte(
 async function appliquer(
   client: PoolClient,
   compte: Compte,
-  modification: Modification,
+  modification: ModificationCompte,
   hash: string | null,
 ): Promise<void> {
   const vers = statutApres(compte.statut, modification.action);

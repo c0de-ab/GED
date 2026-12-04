@@ -2,9 +2,11 @@
 // d'ouvrir directement sa page.
 import { Navigate, Route, Routes } from 'react-router';
 import { Accueil } from './pages/Accueil';
+import { Comptes } from './pages/Comptes';
 import { Connexion } from './pages/Connexion';
 import { Inscription } from './pages/Inscription';
 import { MotDePasse } from './pages/MotDePasse';
+import { ReserveA } from './session/ReserveA';
 import { RouteProtegee } from './session/RouteProtegee';
 
 export function Application() {
@@ -15,6 +17,9 @@ export function Application() {
       <Route element={<RouteProtegee />}>
         <Route path="/" element={<Accueil />} />
         <Route path="/mot-de-passe" element={<MotDePasse />} />
+        <Route element={<ReserveA role="ADMIN" />}>
+          <Route path="/comptes" element={<Comptes />} />
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

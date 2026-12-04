@@ -1,6 +1,8 @@
 // Champ de formulaire du système de design : libellé, icône, aide, erreur sous le champ.
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { Input } from '@/composants/ui/input';
+import { Label } from '@/composants/ui/label';
 
 interface ProprietesChamp {
   nom: string;
@@ -43,9 +45,7 @@ export function Champ({
   return (
     <div className="flex flex-col gap-xs">
       <div className="flex items-center justify-between gap-sm">
-        <label htmlFor={nom} className="text-label-md text-on-surface">
-          {libelle}
-        </label>
+        <Label htmlFor={nom}>{libelle}</Label>
         {aCoteDuLibelle}
       </div>
       <div className="relative flex items-center">
@@ -56,7 +56,7 @@ export function Champ({
             className="pointer-events-none absolute left-md text-on-surface-variant"
           />
         )}
-        <input
+        <Input
           id={nom}
           name={nom}
           type={type === 'password' && visible ? 'text' : type}
@@ -68,7 +68,7 @@ export function Champ({
           placeholder={placeholder}
           aria-invalid={erreur !== undefined}
           aria-describedby={decrit === '' ? undefined : decrit}
-          className={`min-h-[44px] w-full rounded-md border bg-surface py-sm text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none lg:min-h-[40px] ${Icone ? 'pl-[44px]' : 'pl-md'} ${affichable ? 'pr-[48px]' : 'pr-md'} ${erreur === undefined ? 'border-outline' : 'border-error'}`}
+          className={`${Icone ? 'pl-[44px]' : ''} ${affichable ? 'pr-[48px]' : ''}`}
         />
         {affichable && (
           <button

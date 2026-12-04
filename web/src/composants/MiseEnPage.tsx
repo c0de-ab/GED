@@ -1,16 +1,37 @@
 // Mise en page des écrans connectés : en-tête bleu marine avec le menu de l'utilisateur,
 // menu latéral (tiroir sur mobile), puis le contenu de la page.
-import { ChevronDown, House, KeyRound, LogOut, Menu } from 'lucide-react';
+import type { Role, UtilisateurConnecte } from '@ged/commun';
+import {
+  ChevronDown,
+  House,
+  KeyRound,
+  LogOut,
+  Menu,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { seDeconnecter } from '../api/auth';
 import { useSession } from '../session/Session';
 import { Logo } from './Logo';
 
+// Les pages du menu, et le rôle qui les voit (aucun : tout le monde). Chaque étape y ajoute les siennes.
+const PAGES: { vers: string; libelle: string; icone: LucideIcon; role?: Role }[] = [
+  { vers: '/', libelle: 'Accueil', icone: House },
+  { vers: '/comptes', libelle: 'Comptes', icone: UsersRound, role: 'ADMIN' },
+];
+
 const ENTREE_MENU =
   'flex w-full items-center gap-sm px-md py-sm text-body-md text-on-surface hover:bg-surface-subtle';
 
-export function MiseEnPage({ nom, children }: { nom: string; children: ReactNode }) {
+export function MiseEnPage({
+  utilisateur: { nom, roles },
+  children,
+}: {
+  utilisateur: UtilisateurConnecte;
+  children: ReactNode;
+}) {
   const [menuOuvert, setMenuOuvert] = useState(false);
   const [tiroirOuvert, setTiroirOuvert] = useState(false);
   const zoneMenu = useRef<HTMLDivElement>(null);
@@ -101,22 +122,27 @@ export function MiseEnPage({ nom, children }: { nom: string; children: ReactNode
         </div>
       </header>
       <div className="flex flex-1">
-        {/* Le menu ne contient que les pages qui existent ; chaque étape y ajoutera les siennes. */}
         <aside
           id="menu-lateral"
           className={`${tiroirOuvert ? 'fixed inset-y-0 top-[56px] left-0 z-20 flex' : 'hidden'} w-[240px] shrink-0 flex-col gap-xs border-r border-outline-subtle bg-surface p-md lg:static lg:flex`}
         >
           <nav aria-label="Navigation principale" className="flex flex-col gap-xs">
-            <NavLink
-              to="/"
-              onClick={() => {
-                setTiroirOuvert(false);
-              }}
-              className="flex items-center gap-sm rounded-md px-md py-sm text-label-lg text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container"
-            >
-              <House size={20} aria-hidden="true" />
-              Accueil
-            </NavLink>
+            {PAGES.filter((page) => page.role === undefined || roles.includes(page.role)).map(
+              ({ vers, libelle, icone: Icone }) => (
+                <NavLink
+                  key={vers}
+                  to={vers}
+                  end
+                  onClick={() => {
+                    setTiroirOuvert(false);
+                  }}
+                  className="flex items-center gap-sm rounded-md px-md py-sm text-label-lg text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container"
+                >
+                  <Icone size={20} aria-hidden="true" />
+                  {libelle}
+                </NavLink>
+              ),
+            )}
           </nav>
         </aside>
         <main className="flex-1 p-md lg:p-xl">{children}</main>

@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { ROLES } from '../domaine/comptes.js';
+import { ROLES, STATUTS_COMPTE } from '../domaine/comptes.js';
 import { listerComptes, modifierCompte } from '../services/comptes.js';
 import { exigerRole, lireUtilisateurConnecte } from './session.js';
 import { lireEntree, schemaIdentifiant, schemaPagination } from './validation.js';
@@ -24,13 +24,19 @@ const schemaModification = z.discriminatedUnion(
   { error: 'Action inconnue.' },
 );
 
+// Le filtre par statut sert par exemple à compter les comptes en attente.
+const schemaListe = schemaPagination.extend({
+  statut: z.enum(STATUTS_COMPTE, { error: 'Statut inconnu.' }).optional(),
+});
+
 export function routeurUtilisateurs(pool: Pool): Router {
   const routeur = Router();
 
   routeur.get('/utilisateurs', async (req, res) => {
     const moi = await lireUtilisateurConnecte(pool, req, res);
     exigerRole(moi, 'ADMIN');
-    res.json(await listerComptes(pool, moi.id, lireEntree(schemaPagination, req.query)));
+    const { page, limite, statut } = lireEntree(schemaListe, req.query);
+    res.json(await listerComptes(pool, moi.id, { page, limite, statut }));
   });
 
   routeur.patch('/utilisateurs/:id', async (req, res) => {

@@ -75,8 +75,8 @@ export function refuserSiSonCompte(acteurId: number, compteId: number): void {
 }
 
 // Le responsable décide de l'accès au confidentiel : il ne valide pas aussi comme archiviste,
-// et il ne distribue pas les droits.
-const ROLES_INCOMPATIBLES: readonly { roles: readonly [Role, Role]; message: string }[] = [
+// et il ne distribue pas les droits. Lue aussi par l'écran, par commun/, pour griser les cases.
+export const ROLES_INCOMPATIBLES: readonly { roles: readonly [Role, Role]; message: string }[] = [
   {
     roles: ['RESPONSABLE', 'ARCHIVISTE'],
     message: 'Un responsable ne peut pas être aussi archiviste.',
