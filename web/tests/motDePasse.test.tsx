@@ -1,12 +1,11 @@
 // L'écran « Changer mon mot de passe » vérifie la confirmation et affiche les refus de l'API.
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { afficher } from './afficher';
+import { afficher, utilisateurDeTest } from './afficher';
 import { AWA, simulerApi } from './fauxServeur';
 
 async function changer(actuel: string, nouveau: string, confirmation: string) {
-  const utilisateur = userEvent.setup();
+  const utilisateur = utilisateurDeTest();
   await utilisateur.type(await screen.findByLabelText('Mot de passe actuel'), actuel);
   await utilisateur.type(screen.getByLabelText('Nouveau mot de passe'), nouveau);
   await utilisateur.type(screen.getByLabelText('Confirmer le nouveau mot de passe'), confirmation);

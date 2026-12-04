@@ -1,15 +1,14 @@
 // L'écran d'inscription coche la règle du mot de passe et confirme l'inscription.
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { afficher } from './afficher';
+import { afficher, utilisateurDeTest } from './afficher';
 import { PERSONNE_NON_CONNECTEE, simulerApi } from './fauxServeur';
 
 describe('inscription', () => {
   it('coche la règle des 12 caractères pendant la saisie', async () => {
     simulerApi({ 'GET /api/auth/moi': PERSONNE_NON_CONNECTEE });
     afficher('/inscription');
-    const utilisateur = userEvent.setup();
+    const utilisateur = utilisateurDeTest();
 
     await utilisateur.type(await screen.findByLabelText('Mot de passe'), 'court');
     expect(screen.queryByText(/respecté/)).toBeNull();
@@ -24,7 +23,7 @@ describe('inscription', () => {
       'POST /api/auth/inscription': { statut: 201, corps: { message: 'Inscription enregistrée.' } },
     });
     afficher('/inscription');
-    const utilisateur = userEvent.setup();
+    const utilisateur = utilisateurDeTest();
 
     await utilisateur.type(await screen.findByLabelText('Nom complet'), 'Fatou Sow');
     await utilisateur.type(

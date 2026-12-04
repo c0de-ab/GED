@@ -122,6 +122,14 @@ describe('GET /api/utilisateurs', () => {
     expect(inconnu.status).toBe(400);
   });
 
+  it('refuse une page hors des bornes', async () => {
+    const { agent } = await administrateur();
+
+    const reponse = await agent.get('/api/utilisateurs?page=100001');
+
+    expect(reponse.status).toBe(400);
+  });
+
   it('refuse plus de 50 lignes par page', async () => {
     const { agent } = await administrateur();
 

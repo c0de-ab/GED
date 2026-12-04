@@ -1,8 +1,7 @@
 // Les pages réservées renvoient à la connexion sans session ; la déconnexion y ramène aussi.
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { afficher } from './afficher';
+import { afficher, utilisateurDeTest } from './afficher';
 import { AWA, PERSONNE_NON_CONNECTEE, simulerApi } from './fauxServeur';
 
 describe('pages réservées', () => {
@@ -19,7 +18,7 @@ describe('pages réservées', () => {
       'POST /api/auth/deconnexion': { statut: 204 },
     });
     afficher('/');
-    const utilisateur = userEvent.setup();
+    const utilisateur = utilisateurDeTest();
 
     expect(await screen.findByText('Vos rôles : Demandeur.')).toBeDefined();
     await utilisateur.click(screen.getByRole('button', { name: 'Awa Diallo' }));

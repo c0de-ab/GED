@@ -1,12 +1,11 @@
 // L'écran de connexion affiche chaque réponse de l'API au bon endroit.
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { afficher } from './afficher';
+import { afficher, utilisateurDeTest } from './afficher';
 import { AWA, PERSONNE_NON_CONNECTEE, simulerApi } from './fauxServeur';
 
 async function seConnecter(email = 'awa@exemple.test', motDePasse = 'un-mot-de-passe-long') {
-  const utilisateur = userEvent.setup();
+  const utilisateur = utilisateurDeTest();
   await utilisateur.type(await screen.findByLabelText('Adresse e-mail professionnelle'), email);
   await utilisateur.type(screen.getByLabelText('Mot de passe'), motDePasse);
   await utilisateur.click(screen.getByRole('button', { name: 'Se connecter' }));

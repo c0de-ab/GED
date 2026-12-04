@@ -1,11 +1,13 @@
 // Menu latéral : les pages permises par les rôles de la personne ; tiroir sur mobile.
 import type { Role } from '@ged/commun';
-import { House, UsersRound, type LucideIcon } from 'lucide-react';
+import { House, Package, UsersRound, Warehouse, type LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router';
 
 // Les pages du menu, et le rôle qui les voit (aucun : tout le monde). Chaque étape y ajoute les siennes.
 const PAGES: { vers: string; libelle: string; icone: LucideIcon; role?: Role }[] = [
   { vers: '/', libelle: 'Accueil', icone: House },
+  { vers: '/salle', libelle: 'Salle', icone: Warehouse, role: 'ARCHIVISTE' },
+  { vers: '/boites', libelle: 'Boîtes', icone: Package, role: 'ARCHIVISTE' },
   { vers: '/comptes', libelle: 'Comptes', icone: UsersRound, role: 'ADMIN' },
 ];
 
@@ -29,7 +31,8 @@ export function MenuLateral({
             <NavLink
               key={vers}
               to={vers}
-              end
+              // « / » est le début de toutes les adresses : sans end, Accueil serait actif partout.
+              end={vers === '/'}
               onClick={fermerTiroir}
               className="flex items-center gap-sm rounded-md px-md py-sm text-label-lg text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container"
             >

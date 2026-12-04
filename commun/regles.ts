@@ -6,4 +6,8 @@ export {
   ROLES,
   ROLES_INCOMPATIBLES,
 } from '../api/src/domaine/comptes.js';
-export { EMPLACEMENTS_PAR_NIVEAU_MAXIMUM, NIVEAUX_MAXIMUM } from '../api/src/domaine/salle.js';
+export {
+  codeEmplacement,
+  EMPLACEMENTS_PAR_NIVEAU_MAXIMUM,
+  NIVEAUX_MAXIMUM,
+} from '../api/src/domaine/salle.js';

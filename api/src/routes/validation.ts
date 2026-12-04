@@ -41,6 +41,8 @@ export const schemaPagination = z.object({
     .number({ error: 'La page doit être un nombre.' })
     .int('La page doit être un nombre entier.')
     .min(1, 'La page commence à 1.')
+    // Une borne haute : une page immense ferait calculer à la base un décalage hors limites.
+    .max(100_000, 'La page vaut au plus 100 000.')
     .default(1),
   limite: z.coerce
     .number({ error: 'La limite doit être un nombre.' })

@@ -1,9 +1,8 @@
 // Écran d'administration : boutons venus de l'API, fenêtres des rôles, confirmations, mot de passe.
 import type { CompteAdministre, Page, UtilisateurConnecte } from '@ged/commun';
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { afficher } from './afficher';
+import { afficher, utilisateurDeTest } from './afficher';
 import { AWA, PERSONNE_NON_CONNECTEE, simulerApi, type ReponsePrevue } from './fauxServeur';
 
 const ADMIN: UtilisateurConnecte = {
@@ -47,7 +46,7 @@ async function ouvrirComptes(routes: Record<string, ReponsePrevue | ReponsePrevu
   const appels = simulerApi({ 'GET /api/auth/moi': { statut: 200, corps: ADMIN }, ...routes });
   afficher('/comptes');
   await screen.findByRole('cell', { name: 'Fatou Sow' });
-  return { appels, utilisateur: userEvent.setup() };
+  return { appels, utilisateur: utilisateurDeTest() };
 }
 
 function lectures(appels: { route: string }[]): number {

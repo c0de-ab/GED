@@ -1,14 +1,13 @@
 // Les menus se ferment au clavier et par un clic à côté ; le menu latéral s'ouvre sur mobile.
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { afficher } from './afficher';
+import { afficher, utilisateurDeTest } from './afficher';
 import { AWA, simulerApi } from './fauxServeur';
 
 async function ouvrirMenuUtilisateur() {
   simulerApi({ 'GET /api/auth/moi': { statut: 200, corps: AWA } });
   afficher('/');
-  const utilisateur = userEvent.setup();
+  const utilisateur = utilisateurDeTest();
   await utilisateur.click(await screen.findByRole('button', { name: 'Awa Diallo' }));
   expect(screen.getByRole('button', { name: 'Se déconnecter' })).toBeDefined();
   return utilisateur;
@@ -36,7 +35,7 @@ describe('menu latéral sur mobile', () => {
   it("s'ouvre avec le bouton de l'en-tête, puis se ferme avec Échap", async () => {
     simulerApi({ 'GET /api/auth/moi': { statut: 200, corps: AWA } });
     afficher('/');
-    const utilisateur = userEvent.setup();
+    const utilisateur = utilisateurDeTest();
     const bouton = await screen.findByRole('button', { name: 'Ouvrir le menu' });
 
     await utilisateur.click(bouton);

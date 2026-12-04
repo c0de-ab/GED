@@ -7,7 +7,7 @@ import { Label } from '@/composants/ui/label';
 interface ProprietesChamp {
   nom: string;
   libelle: string;
-  type: 'text' | 'email' | 'password';
+  type: 'text' | 'email' | 'password' | 'number';
   valeur: string;
   onChange: (valeur: string) => void;
   autoComplete: string;
@@ -79,10 +79,11 @@ export function Champ({
             aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
             className="absolute right-xs inline-flex h-[40px] w-[40px] items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-subtle hover:text-on-surface focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           >
+            {/* L'icône montre l'état : œil barré tant que le mot de passe est caché. */}
             {visible ? (
-              <EyeOff size={20} aria-hidden="true" />
-            ) : (
               <Eye size={20} aria-hidden="true" />
+            ) : (
+              <EyeOff size={20} aria-hidden="true" />
             )}
           </button>
         )}
