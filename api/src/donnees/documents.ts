@@ -129,18 +129,13 @@ export interface Filtres {
   confidentiel: boolean | undefined;
 }
 
-// Dans un motif ILIKE, % et _ sont des jokers, que la barre oblique inverse échappe : le texte
-// saisi est cherché tel quel, « 100 % » ne doit pas tout trouver.
-function motifLitteral(texte: string): string {
-  return texte.replace(/[\\%_]/g, (caractere) => `\\${caractere}`);
-}
-
-// Chaque filtre absent vaut NULL et ne retient rien ; unaccent et ILIKE ignorent accents et
-// majuscules. Le texte cherché est un paramètre : aucun caractère n'est inséré dans la requête.
+// Chaque filtre absent vaut NULL et ne retient rien. Le texte cherché est un paramètre, préparé
+// par motif_litteral (migration 0008) : sans accents, % et _ cherchés comme des caractères ;
+// ILIKE ignore les majuscules.
 const CONDITIONS = `
-  WHERE ($1::text IS NULL OR unaccent(d.titre || ' ' || d.client) ILIKE '%' || unaccent($1) || '%')
+  WHERE ($1::text IS NULL OR unaccent(d.titre || ' ' || d.client) ILIKE '%' || motif_litteral($1) || '%')
     AND ($2::text IS NULL OR d.type = $2)
-    AND ($3::text IS NULL OR unaccent(d.client) ILIKE unaccent($3))
+    AND ($3::text IS NULL OR unaccent(d.client) ILIKE motif_litteral($3))
     AND ($4::int IS NULL OR extract(year FROM d.date_document) = $4)
     AND ($5::bigint IS NULL OR d.boite_id = $5)
     AND ($6::boolean IS NULL OR d.confidentiel = $6)`;
@@ -151,9 +146,9 @@ export async function rechercherDocuments(
   { page, limite }: { page: number; limite: number },
 ): Promise<{ documents: DocumentResume[]; total: number }> {
   const parametres = [
-    filtres.recherche === undefined ? null : motifLitteral(filtres.recherche),
+    filtres.recherche ?? null,
     filtres.type ?? null,
-    filtres.client === undefined ? null : motifLitteral(filtres.client),
+    filtres.client ?? null,
     filtres.annee ?? null,
     filtres.boiteId ?? null,
     filtres.confidentiel ?? null,
@@ -177,10 +172,10 @@ export async function rechercherDocuments(
 export async function suggererClients(executeur: Executeur, debut: string): Promise<string[]> {
   const resultat = await executeur.query<{ client: string }>(
     `SELECT client FROM documents
-      WHERE unaccent(client) ILIKE unaccent($1) || '%'
+      WHERE unaccent(client) ILIKE motif_litteral($1) || '%'
       GROUP BY client
       ORDER BY client COLLATE tri_naturel LIMIT 10`,
-    [motifLitteral(debut)],
+    [debut],
   );
   return resultat.rows.map((ligne) => ligne.client);
 }

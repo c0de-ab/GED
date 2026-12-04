@@ -50,11 +50,11 @@ const schemaRecherche = schemaPagination.extend({
 
 const schemaSuggestions = z.object({ debut: z.string().trim().min(1).max(120) });
 
-// En mémoire, borné : un seul fichier, 10 Mo au plus. Les octets sont vérifiés par le service
-// avant d'être écrits sur le disque.
+// En mémoire, borné : un seul fichier, 10 Mo au plus, et des champs courts (le plus long, le
+// titre, fait 200 caractères). Les octets sont vérifiés par le service avant d'être écrits.
 const recevoirLePdf = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: TAILLE_MAXIMALE_PDF, files: 1, fields: 10 },
+  limits: { fileSize: TAILLE_MAXIMALE_PDF, files: 1, fields: 10, fieldSize: 4 * 1024 },
 }).single('pdf');
 
 // Le fichier reste en mémoire : toute erreur à cette étape vient donc de la requête elle-même

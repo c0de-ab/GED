@@ -170,13 +170,25 @@ describe('enregistrement', () => {
     expect(await fichiersSurLeDisque()).toEqual([]);
   });
 
-  it('refuse à un demandeur d’enregistrer un document', async () => {
-    const { boiteId } = await archivisteEtBoite();
-    const demandeur = await connecte('DEMANDEUR');
+  it.each(['DEMANDEUR', 'RESPONSABLE', 'ADMIN'] as const)(
+    'refuse à un %s d’enregistrer un document',
+    async (role) => {
+      const { boiteId } = await archivisteEtBoite();
+      const autre = await connecte(role);
 
-    const reponse = await enregistrer(demandeur, boiteId);
+      const reponse = await enregistrer(autre, boiteId);
 
-    expect(reponse.status).toBe(403);
+      expect(reponse.status).toBe(403);
+      expect(await fichiersSurLeDisque()).toEqual([]);
+    },
+  );
+
+  it('refuse un champ démesuré, sans le garder en mémoire', async () => {
+    const { agent, boiteId } = await archivisteEtBoite();
+
+    const reponse = await enregistrer(agent, boiteId, { titre: 'x'.repeat(5000) });
+
+    expect(reponse.status).toBe(400);
     expect(await fichiersSurLeDisque()).toEqual([]);
   });
 });
@@ -227,6 +239,24 @@ describe('recherche', () => {
     expect(clients).toEqual([]);
   });
 
+  it('cherche aussi ％, ＿ et ＼ (pleine chasse) comme des caractères', async () => {
+    const { agent, boiteId } = await archivisteEtBoite();
+    await enregistrer(agent, boiteId);
+
+    const reponses = await Promise.all(
+      ['recherche=％', 'recherche=＿', 'client=＼', 'client=％'].map((critere) =>
+        agent.get(`/api/documents?${encodeURI(critere)}`),
+      ),
+    );
+    const suggestions = await agent.get(`/api/documents/clients?debut=${encodeURIComponent('＼')}`);
+
+    expect(reponses.map((reponse) => reponse.status)).toEqual([200, 200, 200, 200]);
+    expect(reponses.map((reponse) => (reponse.body as Page<DocumentResume>).total)).toEqual([
+      0, 0, 0, 0,
+    ]);
+    expect(suggestions.body).toEqual([]);
+  });
+
   it('suggère les clients déjà saisis', async () => {
     const { agent, boiteId } = await archivisteEtBoite();
     await enregistrer(agent, boiteId);
@@ -256,6 +286,40 @@ describe('R9 : le PDF confidentiel', () => {
     expect(reponse.headers['content-type']).toBe('application/pdf');
     expect(reponse.headers['x-content-type-options']).toBe('nosniff');
     expect(reponse.headers['cache-control']).toBe('private, no-store');
+    expect(reponse.headers['content-disposition']).toBe(
+      "inline; filename*=UTF-8''Avenant%20secret.pdf",
+    );
+  });
+
+  it('nettoie le titre avant de l’écrire dans le nom du fichier', async () => {
+    const { agent, boiteId } = await archivisteEtBoite();
+    const piege = 'Avenant "x"\r\nSet-Cookie: a=b';
+    const cree = await enregistrer(agent, boiteId, { titre: piege });
+
+    const reponse = await agent.get(
+      `/api/documents/${String((cree.body as { id: number }).id)}/pdf`,
+    );
+
+    expect(reponse.headers['content-disposition']).toBe(
+      "inline; filename*=UTF-8''Avenant%20xSet-Cookie%20ab.pdf",
+    );
+    // Le cookie de session est renouvelé à chaque réponse ; aucun autre ne doit s'y glisser.
+    expect(String(reponse.headers['set-cookie'])).not.toContain('a=b');
+  });
+
+  it.each([
+    ['ARCHIVISTE', true],
+    ['RESPONSABLE', true],
+    ['DEMANDEUR', false],
+    ['ADMIN', false],
+  ] as const)('dit sur la fiche si un %s peut lire le PDF : %s', async (role, lisible) => {
+    const { archiviste, id } = await documentConfidentiel();
+    // L'archiviste est déjà connecté : c'est lui qui a enregistré le document.
+    const agent = role === 'ARCHIVISTE' ? archiviste : await connecte(role);
+
+    const fiche = (await agent.get(`/api/documents/${String(id)}`)).body as DocumentDetail;
+
+    expect(fiche.pdfLisible).toBe(lisible);
   });
 
   it('est lisible par le responsable', async () => {
