@@ -21,7 +21,3 @@ export async function supprimerFichier(dossier: string, nom: string): Promise<vo
     if (!(erreur instanceof Error && 'code' in erreur && erreur.code === 'ENOENT')) throw erreur;
   });
 }
-
-export function estNomDeFichier(nom: string): boolean {
-  return FORME_NOM.test(nom);
-}

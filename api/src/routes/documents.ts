@@ -57,17 +57,19 @@ const recevoirLePdf = multer({
   limits: { fileSize: TAILLE_MAXIMALE_PDF, files: 1, fields: 10 },
 }).single('pdf');
 
+// Le fichier reste en mémoire : toute erreur à cette étape vient donc de la requête elle-même
+// (trop gros, plusieurs fichiers, corps coupé ou mal formé), jamais du serveur.
 const recevoirUnPdf: RequestHandler = (req, res, next) => {
   recevoirLePdf(req, res, (erreur: unknown) => {
-    if (!(erreur instanceof multer.MulterError)) {
-      next(erreur);
+    if (erreur === undefined) {
+      next();
       return;
     }
     next(
-      erreur.code === 'LIMIT_FILE_SIZE'
+      erreur instanceof multer.MulterError && erreur.code === 'LIMIT_FILE_SIZE'
         ? new ErreurHttp(413, [erreurApi('413', 'Le PDF fait au plus 10 Mo.', 'pdf')])
         : new ErreurHttp(400, [
-            erreurApi('400', 'Envoyez un seul fichier, dans le champ pdf.', 'pdf'),
+            erreurApi('400', 'Envoi incomplet : joignez un seul PDF, dans le champ pdf.', 'pdf'),
           ]),
     );
   });

@@ -64,6 +64,31 @@ async function fichiersSurLeDisque(): Promise<string[]> {
   return readdir(dossierPdf).catch(() => []);
 }
 
+describe('accès', () => {
+  it('répond 401 sans session, sur chaque route', async () => {
+    const app = creerAppTest(pool);
+
+    const reponses = await Promise.all([
+      request(app).post('/api/documents').field('titre', 'Sans session'),
+      request(app).get('/api/documents'),
+      request(app).get('/api/documents/clients?debut=soc'),
+      request(app).get('/api/documents/1'),
+      request(app).get('/api/documents/1/pdf'),
+    ]);
+
+    expect(reponses.map((reponse) => reponse.status)).toEqual([401, 401, 401, 401, 401]);
+  });
+
+  it('répond 404 pour une fiche qui n’existe pas', async () => {
+    const archiviste = await connecte('ARCHIVISTE');
+
+    const reponse = await archiviste.get('/api/documents/999');
+
+    expect(reponse.status).toBe(404);
+    expect(reponse.body).toEqual({ erreurs: [{ code: '404', message: 'Document introuvable.' }] });
+  });
+});
+
 describe('enregistrement', () => {
   it('enregistre la fiche et son PDF, sous un nom généré, et l’écrit dans l’historique', async () => {
     const { agent, boiteId } = await archivisteEtBoite();
@@ -108,6 +133,18 @@ describe('enregistrement', () => {
     const reponse = await enregistrer(agent, boiteId, { pdf: tropGros });
 
     expect(reponse.status).toBe(413);
+  });
+
+  it('répond 400, pas 500, à un envoi coupé en cours de route', async () => {
+    const { agent } = await archivisteEtBoite();
+
+    const reponse = await agent
+      .post('/api/documents')
+      .set('Content-Type', 'multipart/form-data; boundary=XX')
+      .send('--XX\r\nContent-Disposition: form-data; name="titre"\r\n\r\nabc');
+
+    expect(reponse.status).toBe(400);
+    expect(await fichiersSurLeDisque()).toEqual([]);
   });
 
   it('refuse une fiche sans PDF', async () => {

@@ -40,8 +40,11 @@ export async function enregistrerDocument(
       return id;
     });
   } catch (erreur) {
-    // La fiche n'existe pas : son fichier non plus, aucun PDF orphelin sur le disque.
-    await supprimerFichier(dossierPdf, fichierPdf);
+    // La fiche n'existe pas : son fichier non plus, aucun PDF orphelin sur le disque. Si la
+    // suppression échoue aussi, elle va au journal : la réponse garde la cause d'origine.
+    await supprimerFichier(dossierPdf, fichierPdf).catch((echec: unknown) => {
+      console.error(echec);
+    });
     throw erreur;
   }
 }

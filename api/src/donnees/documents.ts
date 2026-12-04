@@ -49,10 +49,13 @@ export async function creerDocument(
 // la personne connectée, $3 celle des rôles qui lisent tout PDF confidentiel.
 const PDF_LISIBLE = '(NOT d.confidentiel OR $2::text[] && $3::text[])';
 
-const SELECT_DOCUMENT = `
-  SELECT d.id, d.titre, d.type, to_char(d.date_document, 'YYYY-MM-DD') AS date_document, d.client,
-         d.confidentiel, b.id AS boite_id, b.code AS boite_code,
-         e.id AS emplacement_id, r.code AS rack_code, e.niveau, e.numero
+// Un document avec sa boîte et, si elle est rangée, son emplacement.
+const COLONNES_DOCUMENT = `
+  d.id, d.titre, d.type, to_char(d.date_document, 'YYYY-MM-DD') AS date_document, d.client,
+  d.confidentiel, b.id AS boite_id, b.code AS boite_code,
+  e.id AS emplacement_id, r.code AS rack_code, e.niveau, e.numero`;
+
+const TABLES_DOCUMENT = `
     FROM documents d
     JOIN boites b ON b.id = d.boite_id
     LEFT JOIN emplacements e ON e.id = b.emplacement_id
@@ -96,7 +99,7 @@ export async function lireDocument(
   roles: readonly Role[],
 ): Promise<DocumentDetail | null> {
   const resultat = await executeur.query<LigneDocument & { pdf_lisible: boolean }>(
-    `${SELECT_DOCUMENT.replace('SELECT', `SELECT ${PDF_LISIBLE} AS pdf_lisible,`)} WHERE d.id = $1`,
+    `SELECT ${COLONNES_DOCUMENT}, ${PDF_LISIBLE} AS pdf_lisible ${TABLES_DOCUMENT} WHERE d.id = $1`,
     [id, roles, ROLES_LECTEURS_CONFIDENTIEL],
   );
   const ligne = resultat.rows[0];
@@ -126,8 +129,8 @@ export interface Filtres {
   confidentiel: boolean | undefined;
 }
 
-// Dans un motif ILIKE, % et _ sont des jokers et la barre oblique inverse les échappe : le texte saisi doit être cherché
-// tel quel, « 100 % » ne doit pas tout trouver.
+// Dans un motif ILIKE, % et _ sont des jokers, que la barre oblique inverse échappe : le texte
+// saisi est cherché tel quel, « 100 % » ne doit pas tout trouver.
 function motifLitteral(texte: string): string {
   return texte.replace(/[\\%_]/g, (caractere) => `\\${caractere}`);
 }
@@ -157,7 +160,7 @@ export async function rechercherDocuments(
   ];
   const [lignes, compte] = await Promise.all([
     executeur.query<LigneDocument>(
-      `${SELECT_DOCUMENT} ${CONDITIONS}
+      `SELECT ${COLONNES_DOCUMENT} ${TABLES_DOCUMENT} ${CONDITIONS}
         ORDER BY d.date_document DESC, d.titre COLLATE "fr-x-icu", d.id
         LIMIT $7 OFFSET $8`,
       [...parametres, limite, (page - 1) * limite],
