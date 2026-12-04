@@ -161,7 +161,7 @@ export async function rechercherDocuments(
   const [lignes, compte] = await Promise.all([
     executeur.query<LigneDocument>(
       `SELECT ${COLONNES_DOCUMENT} ${TABLES_DOCUMENT} ${CONDITIONS}
-        ORDER BY d.date_document DESC, d.titre COLLATE "fr-x-icu", d.id
+        ORDER BY d.date_document DESC, d.titre COLLATE tri_naturel, d.id
         LIMIT $7 OFFSET $8`,
       [...parametres, limite, (page - 1) * limite],
     ),
@@ -179,7 +179,7 @@ export async function suggererClients(executeur: Executeur, debut: string): Prom
     `SELECT client FROM documents
       WHERE unaccent(client) ILIKE unaccent($1) || '%'
       GROUP BY client
-      ORDER BY client COLLATE "fr-x-icu" LIMIT 10`,
+      ORDER BY client COLLATE tri_naturel LIMIT 10`,
     [motifLitteral(debut)],
   );
   return resultat.rows.map((ligne) => ligne.client);

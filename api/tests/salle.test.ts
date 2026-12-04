@@ -144,6 +144,20 @@ describe('racks', () => {
     ]);
     expect(inconnu.status).toBe(404);
   });
+
+  it('trie les racks et les boîtes en comparant les nombres comme des nombres', async () => {
+    const agent = await archiviste();
+    for (const code of ['R10', 'R2', 'R1']) await creerUnRack(agent, code, 1, 1);
+    for (const code of ['B-10', 'B-9']) {
+      await agent.post('/api/boites').send({ code, intitule: 'Contrats' });
+    }
+
+    const racks = (await agent.get('/api/racks')).body as Page<RackResume>;
+    const boites = (await agent.get('/api/boites')).body as Page<Boite>;
+
+    expect(racks.elements.map((rack) => rack.code)).toEqual(['R1', 'R2', 'R10']);
+    expect(boites.elements.map((boite) => boite.code)).toEqual(['B-9', 'B-10']);
+  });
 });
 
 describe('boîtes', () => {

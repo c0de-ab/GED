@@ -119,7 +119,7 @@ export async function lireBoites(
     executeur.query<LigneBoite>(
       `${SELECT_BOITE}
         WHERE NOT $3 OR b.emplacement_id IS NULL
-        ORDER BY (b.emplacement_id IS NULL) DESC, b.code COLLATE "fr-x-icu", b.id
+        ORDER BY (b.emplacement_id IS NULL) DESC, b.code COLLATE tri_naturel, b.id
         LIMIT $1 OFFSET $2`,
       [limite, (page - 1) * limite, aRanger],
     ),
