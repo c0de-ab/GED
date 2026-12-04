@@ -11,7 +11,8 @@ export function creerPoolTest(): Pool {
 }
 
 export function creerAppTest(pool: Pool): Express {
-  return creerApp({ pool, secretSession: lireConfig().secretSession });
+  const { secretSession, dossierPdf } = lireConfig();
+  return creerApp({ pool, secretSession, dossierPdf });
 }
 
 // Repart d'une base vide. Refuse toute base dont le nom ne finit pas par _test, pour ne jamais

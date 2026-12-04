@@ -2,7 +2,9 @@
 // compilation des deux côtés. Fichier de déclarations seulement, aucun code ne s'exécute.
 // Les valeurs de règles partagées sont dans regles.ts.
 
-// Rôles, statuts et actions restent définis une seule fois, dans le domaine de l'API.
+// Rôles, statuts, actions et types restent définis une seule fois, dans le domaine de l'API.
+export type { TypeDocument } from '../api/src/domaine/documents.js';
+import type { TypeDocument } from '../api/src/domaine/documents.js';
 export type {
   ActionAvecRoles,
   ActionCompte,
@@ -110,4 +112,23 @@ export interface Boite {
   code: string;
   intitule: string;
   emplacement: Reference | null;
+  nbDocuments: number;
+}
+
+// Une ligne de GET /api/documents : où se trouve l'original, sans le PDF.
+export interface DocumentResume {
+  id: number;
+  titre: string;
+  type: TypeDocument;
+  // Au format AAAA-MM-JJ.
+  dateDocument: string;
+  client: string;
+  confidentiel: boolean;
+  boite: Reference;
+  emplacement: Reference | null;
+}
+
+// GET /api/documents/:id : pdfLisible dit si la personne connectée peut ouvrir le PDF (R9).
+export interface DocumentDetail extends DocumentResume {
+  pdfLisible: boolean;
 }

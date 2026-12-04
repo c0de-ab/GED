@@ -13,6 +13,7 @@ describe('lireConfig', () => {
       urlBase: VALIDE.DATABASE_URL,
       port: 3000,
       secretSession: VALIDE.SESSION_SECRET,
+      dossierPdf: expect.stringMatching(/fichiers$/) as string,
     });
   });
 

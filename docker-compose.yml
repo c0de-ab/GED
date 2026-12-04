@@ -26,6 +26,9 @@ services:
     environment:
       DATABASE_URL: postgres://ged:${POSTGRES_PASSWORD}@db:5432/ged
       SESSION_SECRET: ${SESSION_SECRET:?Ajouter SESSION_SECRET dans .env, voir .env.example}
+    # Les PDF restent d'un redémarrage à l'autre, hors de l'image et de tout dossier public.
+    volumes:
+      - fichiers-pdf:/app/api/fichiers
     # Prête quand /api/health répond, migrations faites : l'écran et les tests l'attendent.
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/api/health']
@@ -50,3 +53,4 @@ services:
 
 volumes:
   donnees-postgres:
+  fichiers-pdf:

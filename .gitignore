@@ -3,6 +3,7 @@
 !README.md
 
 # Dépendances et fichiers générés
+api/fichiers/
 node_modules/
 dist/
 coverage/

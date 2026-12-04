@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import type { Pool } from 'pg';
 import { routeurAuth } from './routes/auth.js';
+import { routeurDocuments } from './routes/documents.js';
 import { gererErreurs, routeIntrouvable } from './routes/erreurs.js';
 import { routeurSalle } from './routes/salle.js';
 import { routeurSante } from './routes/sante.js';
@@ -12,9 +13,10 @@ import { routeurUtilisateurs } from './routes/utilisateurs.js';
 export interface DependancesApp {
   pool: Pool;
   secretSession: string;
+  dossierPdf: string;
 }
 
-export function creerApp({ pool, secretSession }: DependancesApp): express.Express {
+export function creerApp({ pool, secretSession, dossierPdf }: DependancesApp): express.Express {
   const app = express();
   // Un seul relais devant l'API (Vite en développement, nginx en production) : son en-tête
   // X-Forwarded-For donne la vraie adresse, et la limite des tentatives vaut par personne.
@@ -28,6 +30,7 @@ export function creerApp({ pool, secretSession }: DependancesApp): express.Expre
     routeurAuth(pool),
     routeurUtilisateurs(pool),
     routeurSalle(pool),
+    routeurDocuments(pool, dossierPdf),
   );
   app.use(routeIntrouvable);
   app.use(gererErreurs);

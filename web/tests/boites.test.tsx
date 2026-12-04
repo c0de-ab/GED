@@ -6,12 +6,19 @@ import { afficher, utilisateurDeTest } from './afficher';
 import { simulerApi, type ReponsePrevue } from './fauxServeur';
 import { ARCHIVISTE } from './salle.test';
 
-const A_RANGER: Boite = { id: 1, code: 'B-0001', intitule: 'Contrats 2026', emplacement: null };
+const A_RANGER: Boite = {
+  id: 1,
+  code: 'B-0001',
+  intitule: 'Contrats 2026',
+  emplacement: null,
+  nbDocuments: 0,
+};
 const RANGEE: Boite = {
   id: 2,
   code: 'B-0042',
   intitule: 'Avenants',
   emplacement: { id: 11, code: 'R1-N1-E1' },
+  nbDocuments: 3,
 };
 
 const RACKS: Page<RackResume> = {

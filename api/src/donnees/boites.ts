@@ -71,10 +71,12 @@ interface LigneBoite {
   rack_code: string | null;
   niveau: number | null;
   numero: number | null;
+  nb_documents: number;
 }
 
 const SELECT_BOITE = `
-  SELECT b.id, b.code, b.intitule, e.id AS emplacement_id, r.code AS rack_code, e.niveau, e.numero
+  SELECT b.id, b.code, b.intitule, e.id AS emplacement_id, r.code AS rack_code, e.niveau, e.numero,
+         (SELECT count(*)::int FROM documents d WHERE d.boite_id = b.id) AS nb_documents
     FROM boites b
     LEFT JOIN emplacements e ON e.id = b.emplacement_id
     LEFT JOIN racks r ON r.id = e.rack_id`;
@@ -87,6 +89,7 @@ function versBoite({
   rack_code,
   niveau,
   numero,
+  nb_documents,
 }: LigneBoite): Boite {
   const range = emplacement_id !== null && rack_code !== null && niveau !== null && numero !== null;
   return {
@@ -96,6 +99,7 @@ function versBoite({
     emplacement: range
       ? { id: emplacement_id, code: codeEmplacement(rack_code, niveau, numero) }
       : null,
+    nbDocuments: nb_documents,
   };
 }
 
