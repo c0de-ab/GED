@@ -160,6 +160,24 @@ describe('boîtes', () => {
     ]);
   });
 
+  it('ne garde que les boîtes à ranger avec aRanger=true', async () => {
+    const agent = await archiviste();
+    const rackId = await creerUnRack(agent);
+    await agent.post('/api/boites').send({
+      code: 'B-1',
+      intitule: 'Rangée',
+      emplacementId: await emplacementDe(agent, rackId, 'R2-N1-E1'),
+    });
+    await agent.post('/api/boites').send({ code: 'B-2', intitule: 'À ranger' });
+
+    const reponse = await agent.get('/api/boites?aRanger=true');
+    const inconnu = await agent.get('/api/boites?aRanger=peut-etre');
+
+    expect(reponse.body).toMatchObject({ total: 1 });
+    expect((reponse.body as Page<Boite>).elements.map((boite) => boite.code)).toEqual(['B-2']);
+    expect(inconnu.status).toBe(400);
+  });
+
   it('range, déplace puis retire une boîte, en écrivant chaque déplacement', async () => {
     const agent = await archiviste();
     const rackId = await creerUnRack(agent);

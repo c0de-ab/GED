@@ -2,8 +2,13 @@
 import type { Boite, Page, RackDetail, RackResume, ReponseCreation } from '@ged/commun';
 import { envoyer, lireJson } from './client';
 
-export async function lireRacks(page: number): Promise<Page<RackResume>> {
-  return lireJson(await envoyer('GET', `/api/racks?page=${String(page)}`));
+export async function lireRacks(
+  page: number,
+  { limite }: { limite?: number } = {},
+): Promise<Page<RackResume>> {
+  const parametres = new URLSearchParams({ page: String(page) });
+  if (limite !== undefined) parametres.set('limite', String(limite));
+  return lireJson(await envoyer('GET', `/api/racks?${parametres.toString()}`));
 }
 
 export async function lireRack(id: number): Promise<RackDetail> {
@@ -18,8 +23,14 @@ export async function creerRack(rack: {
   return lireJson(await envoyer('POST', '/api/racks', rack));
 }
 
-export async function lireBoites(page: number): Promise<Page<Boite>> {
-  return lireJson(await envoyer('GET', `/api/boites?page=${String(page)}`));
+export async function lireBoites(
+  page: number,
+  { aRanger, limite }: { aRanger?: boolean; limite?: number } = {},
+): Promise<Page<Boite>> {
+  const parametres = new URLSearchParams({ page: String(page) });
+  if (aRanger === true) parametres.set('aRanger', 'true');
+  if (limite !== undefined) parametres.set('limite', String(limite));
+  return lireJson(await envoyer('GET', `/api/boites?${parametres.toString()}`));
 }
 
 export async function creerBoite(boite: {

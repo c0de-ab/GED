@@ -105,19 +105,24 @@ export async function trouverBoite(executeur: Executeur, id: number): Promise<Bo
   return ligne === undefined ? null : versBoite(ligne);
 }
 
-// Les boîtes « à ranger » en premier : c'est le travail de l'archiviste qui attend.
+// Les boîtes « à ranger » en premier : c'est le travail de l'archiviste qui attend. aRanger
+// ne garde qu'elles, ce qui donne leur nombre.
 export async function lireBoites(
   executeur: Executeur,
-  { page, limite }: { page: number; limite: number },
+  { page, limite, aRanger }: { page: number; limite: number; aRanger: boolean },
 ): Promise<{ boites: Boite[]; total: number }> {
   const [lignes, compte] = await Promise.all([
     executeur.query<LigneBoite>(
       `${SELECT_BOITE}
+        WHERE NOT $3 OR b.emplacement_id IS NULL
         ORDER BY (b.emplacement_id IS NULL) DESC, b.code COLLATE "fr-x-icu", b.id
         LIMIT $1 OFFSET $2`,
-      [limite, (page - 1) * limite],
+      [limite, (page - 1) * limite, aRanger],
     ),
-    executeur.query<{ total: number }>('SELECT count(*)::int AS total FROM boites'),
+    executeur.query<{ total: number }>(
+      'SELECT count(*)::int AS total FROM boites WHERE NOT $1 OR emplacement_id IS NULL',
+      [aRanger],
+    ),
   ]);
   return { boites: lignes.rows.map(versBoite), total: uneLigne(compte).total };
 }

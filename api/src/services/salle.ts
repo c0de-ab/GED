@@ -71,8 +71,11 @@ export async function creerBoite(
   });
 }
 
-export async function listerBoites(pool: Pool, { page, limite }: Pagination): Promise<Page<Boite>> {
-  const { boites, total } = await lireBoites(pool, { page, limite });
+export async function listerBoites(
+  pool: Pool,
+  { page, limite, aRanger }: Pagination & { aRanger: boolean },
+): Promise<Page<Boite>> {
+  const { boites, total } = await lireBoites(pool, { page, limite, aRanger });
   return { elements: boites, page, limite, total };
 }
 

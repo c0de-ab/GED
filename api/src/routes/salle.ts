@@ -63,6 +63,14 @@ const schemaBoite = z.object({
 
 const schemaDeplacement = z.object({ emplacementId: champEmplacement });
 
+// ?aRanger=true ne garde que les boîtes sans emplacement : l'accueil de l'archiviste les compte.
+const schemaListeBoites = schemaPagination.extend({
+  aRanger: z
+    .enum(['true', 'false'], { error: 'aRanger vaut true ou false.' })
+    .default('false')
+    .transform((valeur) => valeur === 'true'),
+});
+
 export function routeurSalle(pool: Pool): Router {
   const routeur = Router();
 
@@ -92,7 +100,7 @@ export function routeurSalle(pool: Pool): Router {
 
   routeur.get('/boites', async (req, res) => {
     await lireUtilisateurConnecte(pool, req, res);
-    res.json(await listerBoites(pool, lireEntree(schemaPagination, req.query)));
+    res.json(await listerBoites(pool, lireEntree(schemaListeBoites, req.query)));
   });
 
   routeur.patch('/boites/:id/emplacement', async (req, res) => {
