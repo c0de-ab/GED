@@ -1,5 +1,6 @@
 // Le tableau des comptes : une ligne par compte, un bouton par action reçue de l'API.
 import type { ActionCompte, CompteAdministre, Page } from '@ged/commun';
+import { EnTeteTableau } from '@/composants/EnTeteTableau';
 import { Pagination } from '@/composants/Pagination';
 import { PastilleStatut } from '@/composants/PastilleStatut';
 import { Button } from '@/composants/ui/button';
@@ -22,25 +23,7 @@ export function TableauComptes({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">Comptes, en attente d&apos;activation en premier</caption>
-          <thead className="border-b border-outline-subtle bg-surface-subtle">
-            <tr>
-              {['Nom', 'E-mail', 'Statut', 'Rôles'].map((titre) => (
-                <th
-                  key={titre}
-                  scope="col"
-                  className="px-lg py-md text-label-md text-on-surface-variant"
-                >
-                  {titre}
-                </th>
-              ))}
-              <th
-                scope="col"
-                className="px-lg py-md text-right text-label-md text-on-surface-variant"
-              >
-                Actions
-              </th>
-            </tr>
-          </thead>
+          <EnTeteTableau colonnes={['Nom', 'E-mail', 'Statut', 'Rôles']} avecActions />
           <tbody>
             {page.elements.map((compte) => (
               <LigneCompte key={compte.id} compte={compte} ouvrir={ouvrir} />

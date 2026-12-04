@@ -1,4 +1,4 @@
-// Champ de formulaire du système de design : libellé, icône, aide, erreur sous le champ.
+// Champ de formulaire du système de design : libellé, icône, aide, suggestions, erreur sous le champ.
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Input } from '@/composants/ui/input';
@@ -7,7 +7,7 @@ import { Label } from '@/composants/ui/label';
 interface ProprietesChamp {
   nom: string;
   libelle: string;
-  type: 'text' | 'email' | 'password' | 'number';
+  type: 'text' | 'email' | 'password' | 'number' | 'date';
   valeur: string;
   onChange: (valeur: string) => void;
   autoComplete: string;
@@ -19,6 +19,8 @@ interface ProprietesChamp {
   affichable?: boolean;
   // Un lien ou un bouton placé à droite du libellé, comme « Mot de passe oublié ? ».
   aCoteDuLibelle?: ReactNode;
+  // Des valeurs déjà connues, proposées pendant la saisie ; la personne peut en taper une autre.
+  suggestions?: readonly string[];
 }
 
 export function Champ({
@@ -34,10 +36,12 @@ export function Champ({
   erreur,
   affichable = false,
   aCoteDuLibelle,
+  suggestions,
 }: ProprietesChamp) {
   const [visible, setVisible] = useState(false);
   const idAide = `${nom}-aide`;
   const idErreur = `${nom}-erreur`;
+  const idSuggestions = `${nom}-suggestions`;
   const decrit = [aide === undefined ? null : idAide, erreur === undefined ? null : idErreur]
     .filter((id) => id !== null)
     .join(' ');
@@ -65,6 +69,7 @@ export function Champ({
             onChange(evenement.target.value);
           }}
           autoComplete={autoComplete}
+          list={suggestions === undefined ? undefined : idSuggestions}
           placeholder={placeholder}
           aria-invalid={erreur !== undefined}
           aria-describedby={decrit === '' ? undefined : decrit}
@@ -88,6 +93,13 @@ export function Champ({
           </button>
         )}
       </div>
+      {suggestions !== undefined && (
+        <datalist id={idSuggestions}>
+          {suggestions.map((suggestion) => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
+      )}
       {aide !== undefined && (
         <div id={idAide} className="text-label-md text-on-surface-variant">
           {aide}

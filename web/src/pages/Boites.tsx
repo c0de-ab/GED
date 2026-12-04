@@ -1,17 +1,22 @@
-// Écran « Boîtes d'archives » : les boîtes à ranger d'abord, puis les autres avec leur emplacement.
+// Écran « Boîtes d'archives » : les boîtes à ranger d'abord, puis les autres avec leur emplacement ;
+// pour chacune, ses documents, et l'ajout d'un document.
 import type { Boite } from '@ged/commun';
 import { Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router';
 import { lireBoites } from '@/api/salle';
 import { Bandeau } from '@/composants/Bandeau';
+import { EnTeteTableau } from '@/composants/EnTeteTableau';
 import { Pagination } from '@/composants/Pagination';
 import { Button } from '@/composants/ui/button';
 import { useChargement } from '@/hooks/useChargement';
 import { useTitre } from '@/hooks/useTitre';
+import { FenetreAjouterDocument } from './boites/FenetreAjouterDocument';
 import { FenetreCreerBoite } from './boites/FenetreCreerBoite';
 import { FenetreRanger } from './boites/FenetreRanger';
 
-type Fenetre = { genre: 'creer' } | { genre: 'ranger'; boite: Boite };
+type Fenetre =
+  { genre: 'creer' } | { genre: 'ranger'; boite: Boite } | { genre: 'document'; boite: Boite };
 
 export function Boites() {
   useTitre('Boîtes');
@@ -57,25 +62,10 @@ export function Boites() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">Boîtes, celles à ranger en premier</caption>
-              <thead className="border-b border-outline-subtle bg-surface-subtle">
-                <tr>
-                  {['Référence', 'Libellé', 'Emplacement'].map((titre) => (
-                    <th
-                      key={titre}
-                      scope="col"
-                      className="px-lg py-md text-label-md text-on-surface-variant"
-                    >
-                      {titre}
-                    </th>
-                  ))}
-                  <th
-                    scope="col"
-                    className="px-lg py-md text-right text-label-md text-on-surface-variant"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
+              <EnTeteTableau
+                colonnes={['Référence', 'Libellé', 'Emplacement', 'Documents']}
+                avecActions
+              />
               <tbody>
                 {donnees.elements.map((boite) => (
                   <tr key={boite.id} className="hover:bg-surface-subtle">
@@ -94,18 +84,44 @@ export function Boites() {
                         boite.emplacement.code
                       )}
                     </td>
-                    <td className="px-lg py-md text-right">
-                      <Button
-                        taille="petite"
-                        variant={boite.emplacement === null ? 'principal' : 'contour'}
-                        aria-label={`${boite.emplacement === null ? 'Ranger' : 'Déplacer'} : boîte ${boite.code}`}
-                        onClick={() => {
-                          setMessage(null);
-                          setFenetre({ genre: 'ranger', boite });
-                        }}
-                      >
-                        {boite.emplacement === null ? 'Ranger' : 'Déplacer'}
-                      </Button>
+                    <td className="px-lg py-md text-body-md tabular-nums">
+                      {boite.nbDocuments === 0 ? (
+                        <span className="text-on-surface-variant">0</span>
+                      ) : (
+                        <Link
+                          to={`/recherche?boite=${String(boite.id)}`}
+                          aria-label={`${String(boite.nbDocuments)} documents : boîte ${boite.code}`}
+                          className="text-primary hover:underline"
+                        >
+                          {boite.nbDocuments}
+                        </Link>
+                      )}
+                    </td>
+                    <td className="px-lg py-md">
+                      <div className="flex justify-end gap-sm">
+                        <Button
+                          taille="petite"
+                          variant="contour"
+                          aria-label={`Ajouter un document : boîte ${boite.code}`}
+                          onClick={() => {
+                            setMessage(null);
+                            setFenetre({ genre: 'document', boite });
+                          }}
+                        >
+                          Ajouter un document
+                        </Button>
+                        <Button
+                          taille="petite"
+                          variant={boite.emplacement === null ? 'principal' : 'contour'}
+                          aria-label={`${boite.emplacement === null ? 'Ranger' : 'Déplacer'} : boîte ${boite.code}`}
+                          onClick={() => {
+                            setMessage(null);
+                            setFenetre({ genre: 'ranger', boite });
+                          }}
+                        >
+                          {boite.emplacement === null ? 'Ranger' : 'Déplacer'}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -118,6 +134,15 @@ export function Boites() {
 
       {fenetre?.genre === 'creer' && (
         <FenetreCreerBoite
+          fermer={() => {
+            setFenetre(null);
+          }}
+          reussir={terminer}
+        />
+      )}
+      {fenetre?.genre === 'document' && (
+        <FenetreAjouterDocument
+          boite={fenetre.boite}
           fermer={() => {
             setFenetre(null);
           }}

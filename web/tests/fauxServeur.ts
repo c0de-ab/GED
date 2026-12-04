@@ -13,7 +13,7 @@ export function simulerApi(routes: Record<string, ReponsePrevue | ReponsePrevue[
   const appels: { route: string; corps: unknown }[] = [];
   vi.stubGlobal('fetch', (chemin: string, options: RequestInit) => {
     const route = `${options.method ?? 'GET'} ${chemin}`;
-    const corps: unknown = typeof options.body === 'string' ? JSON.parse(options.body) : undefined;
+    const corps = lireCorps(options.body);
     appels.push({ route, corps });
     const { statut, corps: reponse } = prochaineReponse(routes, route);
     return Promise.resolve(
@@ -21,6 +21,13 @@ export function simulerApi(routes: Record<string, ReponsePrevue | ReponsePrevue[
     );
   });
   return appels;
+}
+
+// Un corps JSON est relu en objet ; un formulaire avec fichier, en objet de ses champs.
+function lireCorps(corps: RequestInit['body']): unknown {
+  if (typeof corps === 'string') return JSON.parse(corps);
+  if (corps instanceof FormData) return Object.fromEntries(corps.entries());
+  return undefined;
 }
 
 export const PERSONNE_NON_CONNECTEE: ReponsePrevue = {

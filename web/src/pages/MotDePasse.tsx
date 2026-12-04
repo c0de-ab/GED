@@ -1,13 +1,12 @@
 // Écran « Changer mon mot de passe » : l'actuel, puis le nouveau, saisi deux fois.
 import { LONGUEUR_MINIMALE_MOT_DE_PASSE } from '@ged/commun/regles';
-import { ArrowLeft } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
-import { Link } from 'react-router';
 import { changerMotDePasse } from '../api/auth';
 import { Bandeau } from '../composants/Bandeau';
 import { BoutonPrincipal } from '../composants/BoutonPrincipal';
 import { Champ } from '../composants/Champ';
 import { ErreursGenerales } from '../composants/ErreursGenerales';
+import { LienRetour } from '../composants/LienRetour';
 import { useEnvoi } from '../hooks/useEnvoi';
 import { useTitre } from '../hooks/useTitre';
 
@@ -38,13 +37,7 @@ export function MotDePasse() {
   return (
     <div className="flex max-w-[560px] flex-col gap-lg">
       <div className="flex flex-col gap-xs">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-xs self-start text-label-md text-primary hover:underline"
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-          Retour à l&apos;accueil
-        </Link>
+        <LienRetour vers="/">Retour à l&apos;accueil</LienRetour>
         <h1 className="text-headline-lg text-navy">Changer mon mot de passe</h1>
       </div>
 

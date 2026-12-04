@@ -1,11 +1,12 @@
 // Menu latéral : les pages permises par les rôles de la personne ; tiroir sur mobile.
 import type { Role } from '@ged/commun';
-import { House, Package, UsersRound, Warehouse, type LucideIcon } from 'lucide-react';
+import { House, Package, Search, UsersRound, Warehouse, type LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router';
 
 // Les pages du menu, et le rôle qui les voit (aucun : tout le monde). Chaque étape y ajoute les siennes.
 const PAGES: { vers: string; libelle: string; icone: LucideIcon; role?: Role }[] = [
   { vers: '/', libelle: 'Accueil', icone: House },
+  { vers: '/recherche', libelle: 'Recherche', icone: Search },
   { vers: '/salle', libelle: 'Salle', icone: Warehouse, role: 'ARCHIVISTE' },
   { vers: '/boites', libelle: 'Boîtes', icone: Package, role: 'ARCHIVISTE' },
   { vers: '/comptes', libelle: 'Comptes', icone: UsersRound, role: 'ADMIN' },

@@ -11,4 +11,4 @@ export {
   EMPLACEMENTS_PAR_NIVEAU_MAXIMUM,
   NIVEAUX_MAXIMUM,
 } from '../api/src/domaine/salle.js';
-export { TAILLE_MAXIMALE_PDF, TYPES_DOCUMENT } from '../api/src/domaine/documents.js';
+export { estUnPdf, TAILLE_MAXIMALE_PDF, TYPES_DOCUMENT } from '../api/src/domaine/documents.js';
