@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   actionsPossibles,
+  ROLES,
   refuserSiConnexionImpossible,
   refuserSiRolesIncompatibles,
   refuserSiSonCompte,
@@ -75,17 +76,22 @@ describe('refuserSiRolesIncompatibles', () => {
   it.each([
     [['RESPONSABLE', 'ARCHIVISTE'], 'Un responsable ne peut pas être aussi archiviste.'],
     [['ADMIN', 'RESPONSABLE'], 'Un responsable ne peut pas être aussi administrateur.'],
+    [['DEMANDEUR', 'RESPONSABLE'], 'Un responsable ne peut pas être aussi demandeur.'],
+    [['ARCHIVISTE', 'DEMANDEUR'], 'Un archiviste ne peut pas être aussi demandeur.'],
+    [['ADMIN', 'ARCHIVISTE'], 'Un administrateur ne peut pas être aussi archiviste.'],
+    [['DEMANDEUR', 'ADMIN'], 'Un administrateur ne peut pas être aussi demandeur.'],
   ] as const)('refuse %j', (roles, message) => {
     expect(() => {
       refuserSiRolesIncompatibles(roles);
     }).toThrow(message);
   });
 
-  it('accepte les autres combinaisons', () => {
-    expect(() => {
-      refuserSiRolesIncompatibles(['ADMIN', 'ARCHIVISTE', 'DEMANDEUR']);
-      refuserSiRolesIncompatibles(['RESPONSABLE', 'DEMANDEUR']);
-    }).not.toThrow();
+  it('accepte chaque rôle seul', () => {
+    for (const role of ROLES) {
+      expect(() => {
+        refuserSiRolesIncompatibles([role]);
+      }).not.toThrow();
+    }
   });
 });
 

@@ -103,7 +103,7 @@ describe('fenêtre des rôles', () => {
     expect(await screen.findByText('Compte activé.')).toBeDefined();
     expect(appels.find((appel) => appel.route === 'PATCH /api/utilisateurs/2')?.corps).toEqual({
       action: 'ACTIVER',
-      roles: ['DEMANDEUR', 'ARCHIVISTE'],
+      roles: ['ARCHIVISTE'],
     });
     expect(lectures(appels)).toBe(2);
   });
@@ -119,7 +119,8 @@ describe('fenêtre des rôles', () => {
       'disabled',
       true,
     );
-    expect(screen.getByRole('checkbox', { name: 'Demandeur' })).toHaveProperty('disabled', false);
+    expect(screen.getByRole('checkbox', { name: 'Demandeur' })).toHaveProperty('disabled', true);
+    expect(screen.getByText("Pour l'instant, un compte n'a qu'un seul rôle.")).toBeDefined();
   });
 
   it('affiche un conflit dans la fenêtre et relit la liste', async () => {

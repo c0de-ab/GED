@@ -33,6 +33,11 @@ function estIndisponible(role: Role, coches: readonly Role[]): boolean {
   );
 }
 
+// Quand toutes les paires sont interdites, une seule phrase le dit mieux que la liste des paires.
+const UN_SEUL_ROLE = ROLES.every((role) =>
+  ROLES.every((autre) => autre === role || estIndisponible(role, [autre])),
+);
+
 export function FenetreRoles({
   compte,
   action,
@@ -46,10 +51,9 @@ export function FenetreRoles({
   reussir: (message: string) => void;
   relireListe: () => void;
 }) {
-  // Un compte en attente n'a pas de rôle : Demandeur est proposé, comme dans la maquette.
-  const [coches, setCoches] = useState<Role[]>(
-    compte.roles.length > 0 ? compte.roles : ['DEMANDEUR'],
-  );
+  // Rien de coché d'avance pour un compte en attente : un seul rôle est permis, l'administrateur
+  // le choisit.
+  const [coches, setCoches] = useState<Role[]>(compte.roles);
   const envoi = useEnvoi();
 
   async function enregistrer(evenement: SubmitEvent) {
@@ -95,9 +99,11 @@ export function FenetreRoles({
             ))}
           </fieldset>
           <div id="regle-roles" className="text-body-md text-on-surface-variant">
-            {ROLES_INCOMPATIBLES.map(({ message }) => (
-              <p key={message}>{message}</p>
-            ))}
+            {UN_SEUL_ROLE ? (
+              <p>Pour l&apos;instant, un compte n&apos;a qu&apos;un seul rôle.</p>
+            ) : (
+              ROLES_INCOMPATIBLES.map(({ message }) => <p key={message}>{message}</p>)
+            )}
           </div>
           {envoi.erreurDuChamp('roles') !== undefined && (
             <p className="text-label-md text-error">{envoi.erreurDuChamp('roles')}</p>

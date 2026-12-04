@@ -84,8 +84,11 @@ export function refuserSiSonCompte(acteurId: number, compteId: number): void {
   }
 }
 
-// Le responsable décide de l'accès au confidentiel : il ne valide pas aussi comme archiviste,
-// et il ne distribue pas les droits. Lue aussi par l'écran, par commun/, pour griser les cases.
+// Pour l'instant, un compte n'a qu'un seul rôle : chaque paire est interdite. Le responsable
+// décide de l'accès au confidentiel, il ne valide pas aussi comme archiviste ni ne demande ; un
+// archiviste ne fait pas de demande, donc n'a jamais à valider la sienne (R5) ; l'administrateur
+// distribue les droits sans s'en servir. Autoriser une paire plus tard : retirer sa ligne et son
+// test. Lue aussi par l'écran, par commun/, pour griser les cases.
 export const ROLES_INCOMPATIBLES: readonly { roles: readonly [Role, Role]; message: string }[] = [
   {
     roles: ['RESPONSABLE', 'ARCHIVISTE'],
@@ -95,6 +98,19 @@ export const ROLES_INCOMPATIBLES: readonly { roles: readonly [Role, Role]; messa
     roles: ['RESPONSABLE', 'ADMIN'],
     message: 'Un responsable ne peut pas être aussi administrateur.',
   },
+  {
+    roles: ['RESPONSABLE', 'DEMANDEUR'],
+    message: 'Un responsable ne peut pas être aussi demandeur.',
+  },
+  {
+    roles: ['ARCHIVISTE', 'DEMANDEUR'],
+    message: 'Un archiviste ne peut pas être aussi demandeur.',
+  },
+  {
+    roles: ['ADMIN', 'ARCHIVISTE'],
+    message: 'Un administrateur ne peut pas être aussi archiviste.',
+  },
+  { roles: ['ADMIN', 'DEMANDEUR'], message: 'Un administrateur ne peut pas être aussi demandeur.' },
 ];
 
 export function refuserSiRolesIncompatibles(roles: readonly Role[]): void {

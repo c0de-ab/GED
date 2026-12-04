@@ -149,12 +149,12 @@ describe('PATCH /api/utilisateurs/:id', () => {
 
     const reponse = await agent
       .patch(`/api/utilisateurs/${String(fatou)}`)
-      .send({ action: 'ACTIVER', roles: ['DEMANDEUR', 'ARCHIVISTE', 'DEMANDEUR'] });
+      .send({ action: 'ACTIVER', roles: ['ARCHIVISTE', 'ARCHIVISTE'] });
 
     expect(reponse.status).toBe(204);
     expect(await lireCompte(fatou)).toEqual({
       statut: 'ACTIF',
-      roles: ['ARCHIVISTE', 'DEMANDEUR'],
+      roles: ['ARCHIVISTE'],
     });
     const connexion = await seConnecter(request.agent(creerAppTest(pool)), 'fatou@exemple.test');
     expect(connexion.status).toBe(200);
@@ -162,7 +162,7 @@ describe('PATCH /api/utilisateurs/:id', () => {
       {
         acteur_id: adminId,
         objet_id: fatou,
-        details: { avant: [], apres: ['DEMANDEUR', 'ARCHIVISTE'] },
+        details: { avant: [], apres: ['ARCHIVISTE'] },
       },
     ]);
   });
