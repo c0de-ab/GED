@@ -42,10 +42,15 @@ async function historique(action: string) {
 }
 
 describe('garde de rôle', () => {
-  it('répond 401 sans session', async () => {
-    const reponse = await request(creerAppTest(pool)).get('/api/utilisateurs');
+  it('répond 401 sans session, sur chaque route', async () => {
+    const app = creerAppTest(pool);
 
-    expect(reponse.status).toBe(401);
+    const liste = await request(app).get('/api/utilisateurs');
+    const modification = await request(app)
+      .patch('/api/utilisateurs/1')
+      .send({ action: 'DESACTIVER' });
+
+    expect([liste.status, modification.status]).toEqual([401, 401]);
   });
 
   it('répond 403 à un demandeur', async () => {

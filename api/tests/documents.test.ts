@@ -279,6 +279,15 @@ describe('R9 : le PDF confidentiel', () => {
     expect(fiche).toMatchObject({ confidentiel: true, pdfLisible: false });
   });
 
+  it('répond 404 à un administrateur : il distribue les droits, il ne lit pas les PDF', async () => {
+    const { id } = await documentConfidentiel();
+    const administrateur = await connecte('ADMIN');
+
+    const pdf = await administrateur.get(`/api/documents/${String(id)}/pdf`);
+
+    expect(pdf.status).toBe(404);
+  });
+
   it('laisse un demandeur lire le PDF d’un document normal', async () => {
     const { agent, boiteId } = await archivisteEtBoite();
     const reponse = await enregistrer(agent, boiteId);

@@ -45,11 +45,19 @@ async function historique(action: string) {
 }
 
 describe('accès', () => {
-  it('répond 401 sans session', async () => {
+  it('répond 401 sans session, sur chaque route', async () => {
     const app = creerAppTest(pool);
 
-    expect((await request(app).get('/api/racks')).status).toBe(401);
-    expect((await request(app).get('/api/boites')).status).toBe(401);
+    const reponses = await Promise.all([
+      request(app).post('/api/racks').send({ code: 'R1', nbNiveaux: 1, emplacementsParNiveau: 1 }),
+      request(app).get('/api/racks'),
+      request(app).get('/api/racks/1'),
+      request(app).post('/api/boites').send({ code: 'B-1', intitule: 'Contrats' }),
+      request(app).get('/api/boites'),
+      request(app).patch('/api/boites/1/emplacement').send({ emplacementId: null }),
+    ]);
+
+    expect(reponses.map((reponse) => reponse.status)).toEqual([401, 401, 401, 401, 401, 401]);
   });
 
   it('refuse à un demandeur de créer ou de ranger, mais le laisse lire la salle', async () => {

@@ -9,10 +9,11 @@ export const TAILLE_MAXIMALE_PDF = 10 * 1024 * 1024;
 
 // Un PDF commence toujours par « %PDF- » : on le reconnaît à ses premiers octets, pas à son nom
 // ni au type que le navigateur annonce, que n'importe qui peut falsifier.
-const SIGNATURE_PDF = Buffer.from('%PDF-', 'ascii');
+// TextEncoder plutôt que Buffer : le domaine reste du TypeScript pur, lu aussi par l'écran.
+const SIGNATURE_PDF = new TextEncoder().encode('%PDF-');
 
 export function estUnPdf(octets: Uint8Array): boolean {
-  return Buffer.from(octets.subarray(0, SIGNATURE_PDF.length)).equals(SIGNATURE_PDF);
+  return SIGNATURE_PDF.every((octet, position) => octets[position] === octet);
 }
 
 // R9 : les rôles qui lisent tout PDF confidentiel. La consultation accordée (étape 5c) élargira
