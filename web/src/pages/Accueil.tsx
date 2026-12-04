@@ -3,11 +3,13 @@ import { Link } from 'react-router';
 import { lireComptes } from '@/api/utilisateurs';
 import { variantesBouton } from '@/composants/ui/button';
 import { useChargement } from '@/hooks/useChargement';
+import { useTitre } from '@/hooks/useTitre';
 import { listeDesRoles } from '@/libelles';
 import { useUtilisateurConnecte } from '@/session/Session';
 
 export function Accueil() {
   const { nom, roles } = useUtilisateurConnecte();
+  useTitre('Accueil');
   return (
     <div className="flex max-w-[960px] flex-col gap-lg">
       <div className="flex flex-col gap-xs">
@@ -20,7 +22,7 @@ export function Accueil() {
 }
 
 // Seul le total compte : une ligne suffit à le connaître.
-const lireComptesEnAttente = () => lireComptes(1, 'EN_ATTENTE');
+const lireComptesEnAttente = () => lireComptes(1, { statut: 'EN_ATTENTE', limite: 1 });
 
 function ComptesEnAttente() {
   const { donnees } = useChargement(lireComptesEnAttente);

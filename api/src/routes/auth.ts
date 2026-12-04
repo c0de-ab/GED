@@ -7,17 +7,7 @@ import { LONGUEUR_MINIMALE_MOT_DE_PASSE } from '../domaine/comptes.js';
 import { changerMotDePasse, inscrire, verifierIdentifiants } from '../services/authentification.js';
 import { ErreurHttp } from './erreurs.js';
 import { fermerSession, lireUtilisateurConnecte, ouvrirSession } from './session.js';
-import { lireEntree } from './validation.js';
-
-// En minuscules : la casse d'un e-mail ne compte pas. Chaque contrôle a son message : avec zod,
-// le message donné à string() remplacerait sinon celui des contrôles qui n'en ont pas.
-const champEmail = z
-  .string({ error: "L'e-mail est obligatoire." })
-  .trim()
-  .toLowerCase()
-  .pipe(
-    z.email("L'e-mail n'est pas valide.").max(254, "L'e-mail doit faire au plus 254 caractères."),
-  );
+import { champEmail, champNom, lireEntree } from './validation.js';
 
 // 128 au plus : un mot de passe immense ferait travailler argon2 pour rien.
 const champNouveauMotDePasse = z
@@ -34,11 +24,7 @@ const champMotDePasseSaisi = z
   .max(128, 'Le mot de passe doit faire au plus 128 caractères.');
 
 const schemaInscription = z.object({
-  nom: z
-    .string({ error: 'Le nom est obligatoire.' })
-    .trim()
-    .min(1, 'Le nom est obligatoire.')
-    .max(100, 'Le nom doit faire au plus 100 caractères.'),
+  nom: champNom,
   email: champEmail,
   motDePasse: champNouveauMotDePasse,
 });

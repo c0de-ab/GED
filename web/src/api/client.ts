@@ -12,6 +12,18 @@ export class ErreurAppel extends Error {
   }
 }
 
+// Ces deux routes répondent 401 sans que la session ait été perdue : un mot de passe faux, ou
+// personne de connecté au démarrage.
+const ROUTES_SANS_SESSION = ['/api/auth/connexion', '/api/auth/moi'];
+
+let quandSessionPerdue: () => void = () => undefined;
+
+// La session demande ici à être prévenue d'un 401 en cours d'usage (session expirée, compte
+// désactivé), pour renvoyer à la connexion.
+export function surSessionPerdue(action: () => void): void {
+  quandSessionPerdue = action;
+}
+
 const SERVEUR_MUET = 'Le serveur ne répond pas. Réessayez dans un instant.';
 const ERREUR_INATTENDUE = 'Une erreur inattendue est survenue. Réessayez dans un instant.';
 
@@ -30,6 +42,7 @@ export async function envoyer(
   } catch {
     throw new ErreurAppel(0, [{ code: '0', message: SERVEUR_MUET }]);
   }
+  if (reponse.status === 401 && !ROUTES_SANS_SESSION.includes(chemin)) quandSessionPerdue();
   if (!reponse.ok) throw new ErreurAppel(reponse.status, await lireErreurs(reponse));
   return reponse;
 }

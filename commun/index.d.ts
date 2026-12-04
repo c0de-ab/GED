@@ -3,8 +3,20 @@
 // Les valeurs de règles partagées sont dans regles.ts.
 
 // Rôles, statuts et actions restent définis une seule fois, dans le domaine de l'API.
-export type { ActionCompte, Role, StatutCompte } from '../api/src/domaine/comptes.js';
-import type { ActionCompte, Role, StatutCompte } from '../api/src/domaine/comptes.js';
+export type {
+  ActionAvecRoles,
+  ActionCompte,
+  ActionSansRoles,
+  Role,
+  StatutCompte,
+} from '../api/src/domaine/comptes.js';
+import type {
+  ActionAvecRoles,
+  ActionCompte,
+  ActionSansRoles,
+  Role,
+  StatutCompte,
+} from '../api/src/domaine/comptes.js';
 
 // Une erreur au format unique de l'API : { erreurs: [{ code, champ, message }] }.
 export interface ErreurApi {
@@ -47,8 +59,7 @@ export interface CompteAdministre {
 
 // Corps de PATCH /api/utilisateurs/:id : une action, avec les rôles quand elle en attribue.
 export type ModificationCompte =
-  | { action: 'ACTIVER' | 'CHANGER_ROLES'; roles: Role[] }
-  | { action: 'DESACTIVER' | 'REINITIALISER_MOT_DE_PASSE' };
+  { action: ActionAvecRoles; roles: Role[] } | { action: ActionSansRoles };
 
 // Réponse de PATCH /api/utilisateurs/:id pour REINITIALISER_MOT_DE_PASSE : affiché une seule fois.
 export interface ReponseReinitialisation {

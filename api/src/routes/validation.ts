@@ -5,6 +5,23 @@ import { erreurApi, ErreurHttp } from './erreurs.js';
 // Messages de zod en français pour les champs qui n'en donnent pas un eux-mêmes.
 z.config(z.locales.fr());
 
+// Chaque contrôle a son message : avec zod, le message donné à string() remplacerait sinon
+// celui des contrôles qui n'en ont pas.
+export const champNom = z
+  .string({ error: 'Le nom est obligatoire.' })
+  .trim()
+  .min(1, 'Le nom est obligatoire.')
+  .max(100, 'Le nom doit faire au plus 100 caractères.');
+
+// En minuscules : l'e-mail sert d'identifiant de connexion, sa casse ne doit pas compter.
+export const champEmail = z
+  .string({ error: "L'e-mail est obligatoire." })
+  .trim()
+  .toLowerCase()
+  .pipe(
+    z.email("L'e-mail n'est pas valide.").max(254, "L'e-mail doit faire au plus 254 caractères."),
+  );
+
 export function lireEntree<T>(schema: z.ZodType<T>, valeur: unknown): T {
   const resultat = schema.safeParse(valeur);
   if (resultat.success) return resultat.data;

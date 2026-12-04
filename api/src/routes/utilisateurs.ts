@@ -2,7 +2,12 @@
 import { Router } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { ROLES, STATUTS_COMPTE } from '../domaine/comptes.js';
+import {
+  ACTIONS_AVEC_ROLES,
+  ACTIONS_SANS_ROLES,
+  ROLES,
+  STATUTS_COMPTE,
+} from '../domaine/comptes.js';
 import { listerComptes, modifierCompte } from '../services/comptes.js';
 import { exigerRole, lireUtilisateurConnecte } from './session.js';
 import { lireEntree, schemaIdentifiant, schemaPagination } from './validation.js';
@@ -13,13 +18,12 @@ const champRoles = z
   // Un rôle coché deux fois n'en fait qu'un.
   .transform((roles) => [...new Set(roles)]);
 
+// Les deux listes viennent du domaine : une nouvelle action y est acceptée sans retoucher ici.
 const schemaModification = z.discriminatedUnion(
   'action',
   [
-    z.object({ action: z.literal('ACTIVER'), roles: champRoles }),
-    z.object({ action: z.literal('CHANGER_ROLES'), roles: champRoles }),
-    z.object({ action: z.literal('DESACTIVER') }),
-    z.object({ action: z.literal('REINITIALISER_MOT_DE_PASSE') }),
+    z.object({ action: z.enum(ACTIONS_AVEC_ROLES), roles: champRoles }),
+    z.object({ action: z.enum(ACTIONS_SANS_ROLES) }),
   ],
   { error: 'Action inconnue.' },
 );

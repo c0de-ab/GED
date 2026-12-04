@@ -1,7 +1,7 @@
 // Fenêtre de confirmation (shadcn/ui, sur Radix) : elle ne se ferme pas par un clic à côté,
 // il faut choisir entre annuler et confirmer.
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import {
   CLASSES_DESCRIPTION,
   CLASSES_FENETRE,
@@ -34,4 +34,24 @@ export function AlertDialogDescription(
 
 export function AlertDialogFooter(props: ComponentProps<'div'>) {
   return <div className={CLASSES_PIED} {...props} />;
+}
+
+// Une confirmation affichée dès qu'elle est rendue ; Annuler appelle fermer.
+export function AlertDialogOuvert({
+  fermer,
+  children,
+}: {
+  fermer: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <AlertDialog
+      open
+      onOpenChange={(ouverte) => {
+        if (!ouverte) fermer();
+      }}
+    >
+      {children}
+    </AlertDialog>
+  );
 }

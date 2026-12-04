@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copier .env.example en .env et choisir un mot de passe}
       POSTGRES_DB: ged
     ports:
-      - '5432:5432'
+      # Seulement depuis ce poste : la base n'est pas joignable depuis le réseau
+      - '127.0.0.1:5432:5432'
     volumes:
       - donnees-postgres:/var/lib/postgresql/data
       # Crée aussi la base ged_test au premier démarrage
@@ -24,7 +25,6 @@ services:
       dockerfile: api/Dockerfile
     environment:
       DATABASE_URL: postgres://ged:${POSTGRES_PASSWORD}@db:5432/ged
-      PORT: 3000
       SESSION_SECRET: ${SESSION_SECRET:?Ajouter SESSION_SECRET dans .env, voir .env.example}
     # Prête quand /api/health répond, migrations faites : l'écran et les tests l'attendent.
     healthcheck:

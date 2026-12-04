@@ -24,13 +24,21 @@ export function refuserSiConnexionImpossible(statut: StatutCompte): void {
   }
 }
 
-export const ACTIONS_COMPTE = [
-  'ACTIVER',
-  'CHANGER_ROLES',
-  'DESACTIVER',
-  'REINITIALISER_MOT_DE_PASSE',
-] as const;
-export type ActionCompte = (typeof ACTIONS_COMPTE)[number];
+// Les actions qui attribuent des rôles, et les autres : la route, le type partagé et l'écran
+// en déduisent ce qu'ils attendent.
+export const ACTIONS_AVEC_ROLES = ['ACTIVER', 'CHANGER_ROLES'] as const;
+export const ACTIONS_SANS_ROLES = ['DESACTIVER', 'REINITIALISER_MOT_DE_PASSE'] as const;
+export type ActionAvecRoles = (typeof ACTIONS_AVEC_ROLES)[number];
+export type ActionSansRoles = (typeof ACTIONS_SANS_ROLES)[number];
+export type ActionCompte = ActionAvecRoles | ActionSansRoles;
+export const ACTIONS_COMPTE: readonly ActionCompte[] = [
+  ...ACTIONS_AVEC_ROLES,
+  ...ACTIONS_SANS_ROLES,
+];
+
+export function attribueDesRoles(action: ActionCompte): action is ActionAvecRoles {
+  return (ACTIONS_AVEC_ROLES as readonly ActionCompte[]).includes(action);
+}
 
 // Table des transitions d'un compte : seule source des actions possibles et de leur effet.
 const TRANSITIONS_COMPTE: Record<
@@ -50,7 +58,9 @@ const STATUTS_EN_TOUTES_LETTRES: Record<StatutCompte, string> = {
   DESACTIVE: 'désactivé',
 };
 
-// Personne n'agit sur son propre compte : il reste donc toujours au moins un administrateur.
+// Personne n'agit sur son propre compte : un administrateur ne peut pas se retirer lui-même ses
+// droits. Deux administrateurs pourraient encore se désactiver l'un l'autre : le script
+// creer-admin permet alors d'en recréer un.
 export function actionsPossibles(statut: StatutCompte, estSonCompte: boolean): ActionCompte[] {
   if (estSonCompte) return [];
   return ACTIONS_COMPTE.filter((action) => TRANSITIONS_COMPTE[action].depuis.includes(statut));

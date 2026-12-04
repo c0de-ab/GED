@@ -10,10 +10,11 @@ import { envoyer, lireJson } from './client';
 
 export async function lireComptes(
   page: number,
-  statut?: StatutCompte,
+  { statut, limite }: { statut?: StatutCompte; limite?: number } = {},
 ): Promise<Page<CompteAdministre>> {
   const parametres = new URLSearchParams({ page: String(page) });
   if (statut !== undefined) parametres.set('statut', statut);
+  if (limite !== undefined) parametres.set('limite', String(limite));
   return lireJson(await envoyer('GET', `/api/utilisateurs?${parametres.toString()}`));
 }
 

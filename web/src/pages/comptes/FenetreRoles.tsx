@@ -1,23 +1,28 @@
 // Fenêtre « Attribuer les rôles » : activer, réactiver ou modifier les rôles d'un compte.
-import type { CompteAdministre, Role } from '@ged/commun';
+import type { ActionAvecRoles, CompteAdministre, Role } from '@ged/commun';
 import { ROLES, ROLES_INCOMPATIBLES } from '@ged/commun/regles';
 import { useState, type SubmitEvent } from 'react';
 import { modifierCompte } from '@/api/utilisateurs';
-import { Bandeau } from '@/composants/Bandeau';
 import { BoutonPrincipal } from '@/composants/BoutonPrincipal';
+import { ErreursGenerales } from '@/composants/ErreursGenerales';
 import { Button } from '@/composants/ui/button';
 import { Checkbox } from '@/composants/ui/checkbox';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogOuvert,
   DialogTitle,
 } from '@/composants/ui/dialog';
 import { Label } from '@/composants/ui/label';
 import { useEnvoi } from '@/hooks/useEnvoi';
 import { LIBELLES_ROLES } from '@/libelles';
+
+const REUSSITES: Record<ActionAvecRoles, (compte: CompteAdministre) => string> = {
+  ACTIVER: (compte) => (compte.statut === 'DESACTIVE' ? 'Compte réactivé.' : 'Compte activé.'),
+  CHANGER_ROLES: () => 'Rôles enregistrés.',
+};
 
 // Un rôle est indisponible quand un rôle déjà coché lui est incompatible ; la liste des paires
 // vient du domaine de l'API, l'écran ne la réécrit pas.
@@ -33,11 +38,13 @@ export function FenetreRoles({
   action,
   fermer,
   reussir,
+  relireListe,
 }: {
   compte: CompteAdministre;
-  action: 'ACTIVER' | 'CHANGER_ROLES';
+  action: ActionAvecRoles;
   fermer: () => void;
   reussir: (message: string) => void;
+  relireListe: () => void;
 }) {
   // Un compte en attente n'a pas de rôle : Demandeur est proposé, comme dans la maquette.
   const [coches, setCoches] = useState<Role[]>(
@@ -45,37 +52,24 @@ export function FenetreRoles({
   );
   const envoi = useEnvoi();
 
-  function basculer(role: Role, coche: boolean) {
-    setCoches(coche ? [...coches, role] : coches.filter((autre) => autre !== role));
-  }
-
   async function enregistrer(evenement: SubmitEvent) {
     evenement.preventDefault();
-    const reussi = await envoi.envoyer(async () => {
-      await modifierCompte(compte.id, { action, roles: coches });
-    });
-    if (!reussi) return;
-    if (action === 'CHANGER_ROLES') reussir('Rôles enregistrés.');
-    else reussir(compte.statut === 'DESACTIVE' ? 'Compte réactivé.' : 'Compte activé.');
+    const resultat = await envoi.envoyer(() =>
+      modifierCompte(compte.id, { action, roles: coches }),
+    );
+    if (resultat.reussi) reussir(REUSSITES[action](compte));
+    // 409 : quelqu'un a changé ce compte entre-temps ; la liste relue montre son état réel.
+    else if (resultat.statut === 409) relireListe();
   }
 
   return (
-    <Dialog
-      open
-      onOpenChange={(ouverte) => {
-        if (!ouverte) fermer();
-      }}
-    >
+    <DialogOuvert fermer={fermer}>
       <DialogContent>
         <DialogTitle>Attribuer les rôles</DialogTitle>
         <DialogDescription>
           Compte de {compte.nom} ({compte.email}).
         </DialogDescription>
-        {envoi.erreursGenerales.map((erreur) => (
-          <Bandeau key={erreur.message} ton="erreur">
-            {erreur.message}
-          </Bandeau>
-        ))}
+        <ErreursGenerales erreurs={envoi.erreursGenerales} />
         <form
           onSubmit={(evenement) => void enregistrer(evenement)}
           className="flex flex-col gap-md"
@@ -89,7 +83,9 @@ export function FenetreRoles({
                   checked={coches.includes(role)}
                   disabled={estIndisponible(role, coches)}
                   onCheckedChange={(coche) => {
-                    basculer(role, coche === true);
+                    setCoches(
+                      coche === true ? [...coches, role] : coches.filter((autre) => autre !== role),
+                    );
                   }}
                 />
                 <Label htmlFor={`role-${role}`} className="text-body-md">
@@ -118,6 +114,6 @@ export function FenetreRoles({
           </DialogFooter>
         </form>
       </DialogContent>
-    </Dialog>
+    </DialogOuvert>
   );
 }

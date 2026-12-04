@@ -1,7 +1,7 @@
 // Fenêtre du système de design (shadcn/ui, sur Radix) : le focus reste dedans, Échap la ferme,
 // et il revient au bouton qui l'a ouverte.
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/composants/ui/classes';
 
 export const Dialog = DialogPrimitive.Root;
@@ -43,3 +43,17 @@ export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
 }
 
 export const DialogClose = DialogPrimitive.Close;
+
+// Une fenêtre affichée dès qu'elle est rendue ; la fermer (Échap, clic à côté) appelle fermer.
+export function DialogOuvert({ fermer, children }: { fermer: () => void; children: ReactNode }) {
+  return (
+    <Dialog
+      open
+      onOpenChange={(ouverte) => {
+        if (!ouverte) fermer();
+      }}
+    >
+      {children}
+    </Dialog>
+  );
+}

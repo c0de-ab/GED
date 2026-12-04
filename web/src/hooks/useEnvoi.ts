@@ -3,13 +3,16 @@ import type { ErreurApi } from '@ged/commun';
 import { useState } from 'react';
 import { ErreurAppel } from '../api/client';
 
+// Le résultat d'un envoi : la valeur rendue par l'action, ou le statut HTTP de l'échec.
+export type Resultat<T> = { reussi: true; valeur: T } | { reussi: false; statut: number };
+
 export interface Envoi {
   enCours: boolean;
   // Statut HTTP de l'échec, pour choisir le ton du bandeau ; null sans échec.
   statut: number | null;
   erreurDuChamp: (champ: string) => string | undefined;
   erreursGenerales: ErreurApi[];
-  envoyer: (action: () => Promise<void>) => Promise<boolean>;
+  envoyer: <T>(action: () => Promise<T>) => Promise<Resultat<T>>;
   signaler: (champ: string, message: string) => void;
 }
 
@@ -17,17 +20,15 @@ export function useEnvoi(): Envoi {
   const [enCours, setEnCours] = useState(false);
   const [echec, setEchec] = useState<ErreurAppel | null>(null);
 
-  // Renvoie vrai si l'action a réussi, pour que la page enchaîne (message, redirection).
-  async function envoyer(action: () => Promise<void>): Promise<boolean> {
+  async function envoyer<T>(action: () => Promise<T>): Promise<Resultat<T>> {
     setEnCours(true);
     setEchec(null);
     try {
-      await action();
-      return true;
+      return { reussi: true, valeur: await action() };
     } catch (erreur) {
       if (!(erreur instanceof ErreurAppel)) throw erreur;
       setEchec(erreur);
-      return false;
+      return { reussi: false, statut: erreur.statut };
     } finally {
       setEnCours(false);
     }

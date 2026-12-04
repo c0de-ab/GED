@@ -53,7 +53,7 @@ export interface PageDeComptes {
 }
 
 // statut filtre la liste quand il est donné. statutEnTete passe en premier (les comptes à
-// activer), puis l'ordre alphabétique des noms.
+// activer), puis l'ordre alphabétique français : Élodie avant Zoé, sans tenir compte des majuscules.
 export async function lireComptes(
   executeur: Executeur,
   {
@@ -67,7 +67,7 @@ export async function lireComptes(
   const [lignes, compte] = await Promise.all([
     executeur.query<LigneCompte>(
       `${SELECT_COMPTE} WHERE ($4::text IS NULL OR u.statut = $4) GROUP BY u.id
-        ORDER BY (u.statut = $1) DESC, u.nom, u.id LIMIT $2 OFFSET $3`,
+        ORDER BY (u.statut = $1) DESC, u.nom COLLATE "fr-x-icu", u.id LIMIT $2 OFFSET $3`,
       [statutEnTete, limite, (page - 1) * limite, filtre],
     ),
     executeur.query<{ total: number }>(

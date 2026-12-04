@@ -7,11 +7,13 @@ import { Bandeau } from '../composants/Bandeau';
 import { BoutonPrincipal } from '../composants/BoutonPrincipal';
 import { CarteAcces } from '../composants/CarteAcces';
 import { Champ } from '../composants/Champ';
+import { ErreursGenerales } from '../composants/ErreursGenerales';
 import { useEnvoi } from '../hooks/useEnvoi';
+import { useTitre } from '../hooks/useTitre';
 import { useSession } from '../session/Session';
 
 export function Connexion() {
-  const { utilisateur, relire } = useSession();
+  const { utilisateur, etat, relire } = useSession();
   // L'état de navigation n'a pas de type sûr : pageDemandee le vérifie.
   const etatNavigation: unknown = useLocation().state;
   const [email, setEmail] = useState('');
@@ -19,16 +21,22 @@ export function Connexion() {
   const [aideOubli, setAideOubli] = useState(false);
   const envoi = useEnvoi();
 
-  if (utilisateur !== null) return <Navigate to={pageDemandee(etatNavigation)} replace />;
+  useTitre('Connexion');
+
+  // Pendant une relecture (juste après une déconnexion), l'ancien utilisateur est encore en
+  // mémoire : on attend la réponse avant de décider.
+  if (utilisateur !== null && etat !== 'chargement') {
+    return <Navigate to={pageDemandee(etatNavigation)} replace />;
+  }
 
   async function connecter(evenement: SubmitEvent) {
     evenement.preventDefault();
-    if (await envoi.envoyer(() => seConnecter(email, motDePasse))) relire();
+    if ((await envoi.envoyer(() => seConnecter(email, motDePasse))).reussi) relire();
   }
 
   return (
     <CarteAcces
-      question="Nouveau collaborateur ?"
+      question="Pas encore de compte ?"
       lien={{ vers: '/inscription', libelle: 'Créer un compte' }}
     >
       <div className="flex flex-col gap-xs">
@@ -45,12 +53,11 @@ export function Connexion() {
         </p>
       </div>
 
-      {envoi.erreursGenerales.map((erreur) => (
-        // 403 : le compte existe mais attend son activation, ou il est désactivé.
-        <Bandeau key={erreur.message} ton={envoi.statut === 403 ? 'attente' : 'erreur'}>
-          {erreur.message}
-        </Bandeau>
-      ))}
+      {/* 403 : le compte existe mais attend son activation, ou il est désactivé. */}
+      <ErreursGenerales
+        erreurs={envoi.erreursGenerales}
+        ton={envoi.statut === 403 ? 'attente' : 'erreur'}
+      />
       {aideOubli && (
         <Bandeau ton="info">
           Contactez un administrateur pour réinitialiser votre mot de passe.
@@ -68,7 +75,6 @@ export function Connexion() {
           type="email"
           icone={Mail}
           autoComplete="email"
-          placeholder="prenom.nom@exemple.fr"
           valeur={email}
           onChange={setEmail}
           erreur={envoi.erreurDuChamp('email')}

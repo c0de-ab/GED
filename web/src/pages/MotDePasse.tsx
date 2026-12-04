@@ -7,7 +7,9 @@ import { changerMotDePasse } from '../api/auth';
 import { Bandeau } from '../composants/Bandeau';
 import { BoutonPrincipal } from '../composants/BoutonPrincipal';
 import { Champ } from '../composants/Champ';
+import { ErreursGenerales } from '../composants/ErreursGenerales';
 import { useEnvoi } from '../hooks/useEnvoi';
+import { useTitre } from '../hooks/useTitre';
 
 export function MotDePasse() {
   const [actuel, setActuel] = useState('');
@@ -15,6 +17,7 @@ export function MotDePasse() {
   const [confirmation, setConfirmation] = useState('');
   const [change, setChange] = useState(false);
   const envoi = useEnvoi();
+  useTitre('Changer mon mot de passe');
 
   async function changer(evenement: SubmitEvent) {
     evenement.preventDefault();
@@ -24,7 +27,7 @@ export function MotDePasse() {
       envoi.signaler('confirmation', 'Les deux mots de passe ne correspondent pas.');
       return;
     }
-    if (await envoi.envoyer(() => changerMotDePasse(actuel, nouveau))) {
+    if ((await envoi.envoyer(() => changerMotDePasse(actuel, nouveau))).reussi) {
       setChange(true);
       setActuel('');
       setNouveau('');
@@ -46,11 +49,7 @@ export function MotDePasse() {
       </div>
 
       {change && <Bandeau ton="succes">Mot de passe modifié.</Bandeau>}
-      {envoi.erreursGenerales.map((erreur) => (
-        <Bandeau key={erreur.message} ton="erreur">
-          {erreur.message}
-        </Bandeau>
-      ))}
+      <ErreursGenerales erreurs={envoi.erreursGenerales} />
 
       <section className="rounded-lg border border-outline-subtle bg-surface p-lg shadow-sm">
         <form

@@ -4,13 +4,11 @@ import { z } from 'zod';
 import { lireConfig } from './config.js';
 import { creerPool } from './donnees/connexion.js';
 import { ErreurMetier } from './domaine/erreurs.js';
+import { champEmail, champNom } from './routes/validation.js';
 import { creerAdministrateur } from './services/comptes.js';
 
-const schemaArguments = z.object({
-  nom: z.string().trim().min(1, 'Le nom est obligatoire.'),
-  // En minuscules : l'e-mail sert d'identifiant de connexion, sa casse ne doit pas compter.
-  email: z.string().trim().toLowerCase().pipe(z.email("L'e-mail n'est pas valide.")),
-});
+// Les mêmes règles que l'inscription : un administrateur a un compte comme les autres.
+const schemaArguments = z.object({ nom: champNom, email: champEmail });
 
 const { values } = parseArgs({ options: { nom: { type: 'string' }, email: { type: 'string' } } });
 const lecture = schemaArguments.safeParse(values);

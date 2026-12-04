@@ -9,7 +9,9 @@ import { variantesBouton } from '../composants/ui/button';
 import { BoutonPrincipal } from '../composants/BoutonPrincipal';
 import { CarteAcces } from '../composants/CarteAcces';
 import { Champ } from '../composants/Champ';
+import { ErreursGenerales } from '../composants/ErreursGenerales';
 import { useEnvoi } from '../hooks/useEnvoi';
+import { useTitre } from '../hooks/useTitre';
 import { useSession } from '../session/Session';
 
 export function Inscription() {
@@ -20,11 +22,13 @@ export function Inscription() {
   const [enregistree, setEnregistree] = useState(false);
   const envoi = useEnvoi();
 
+  useTitre('Créer un compte');
+
   if (utilisateur !== null) return <Navigate to="/" replace />;
 
   async function inscrire(evenement: SubmitEvent) {
     evenement.preventDefault();
-    if (await envoi.envoyer(() => sInscrire(nom, email, motDePasse))) setEnregistree(true);
+    if ((await envoi.envoyer(() => sInscrire(nom, email, motDePasse))).reussi) setEnregistree(true);
   }
 
   const regleRespectee = motDePasse.length >= LONGUEUR_MINIMALE_MOT_DE_PASSE;
@@ -52,11 +56,7 @@ export function Inscription() {
         </div>
       ) : (
         <>
-          {envoi.erreursGenerales.map((erreur) => (
-            <Bandeau key={erreur.message} ton="erreur">
-              {erreur.message}
-            </Bandeau>
-          ))}
+          <ErreursGenerales erreurs={envoi.erreursGenerales} />
           <form
             onSubmit={(evenement) => void inscrire(evenement)}
             noValidate
@@ -68,7 +68,7 @@ export function Inscription() {
               type="text"
               icone={User}
               autoComplete="name"
-              placeholder="Ex. Awa Diallo"
+              placeholder="Ex. Youssef El Amrani"
               valeur={nom}
               onChange={setNom}
               erreur={envoi.erreurDuChamp('nom')}
@@ -79,7 +79,7 @@ export function Inscription() {
               type="email"
               icone={Mail}
               autoComplete="email"
-              placeholder="prenom.nom@exemple.fr"
+              placeholder="prenom.nom@exemple.com"
               valeur={email}
               onChange={setEmail}
               erreur={envoi.erreurDuChamp('email')}

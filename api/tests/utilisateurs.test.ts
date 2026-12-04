@@ -80,6 +80,22 @@ describe('GET /api/utilisateurs', () => {
     ]);
   });
 
+  it("trie les noms à la française : accents et majuscules n'y changent rien", async () => {
+    const { agent } = await administrateur();
+    await compte('zoe@exemple.test', 'ACTIF', ['DEMANDEUR'], 'zoé Petit');
+    await compte('elodie@exemple.test', 'ACTIF', ['DEMANDEUR'], 'Élodie Martin');
+    await compte('bruno@exemple.test', 'ACTIF', ['DEMANDEUR'], 'bruno Diallo');
+
+    const reponse = await agent.get('/api/utilisateurs');
+
+    expect((reponse.body as Page<CompteAdministre>).elements.map((compte) => compte.nom)).toEqual([
+      'Admin',
+      'bruno Diallo',
+      'Élodie Martin',
+      'zoé Petit',
+    ]);
+  });
+
   it('pagine la liste', async () => {
     const { agent } = await administrateur();
     await compte('a@exemple.test', 'EN_ATTENTE');
@@ -274,7 +290,9 @@ describe('PATCH /api/utilisateurs/:id', () => {
     expect(malForme.status).toBe(400);
   });
 
-  it('ne laisse passer qu’une de deux activations simultanées', async () => {
+  // La garde SQL contre un statut périmé est prouvée par donneesUtilisateurs.test.ts ; ici, le
+  // comportement vu de l'extérieur : deux administrateurs, une seule activation.
+  it('ne laisse passer qu’une de deux activations du même compte', async () => {
     const { agent } = await administrateur();
     await compte('admin2@exemple.test', 'ACTIF', ['ADMIN']);
     const autreAdmin = request.agent(creerAppTest(pool));

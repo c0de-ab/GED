@@ -28,6 +28,21 @@ describe('listes répétées dans la base', () => {
   });
 });
 
+describe('noms des contraintes', () => {
+  it('chaque contrainte porte un nom choisi, préfixé selon sa nature', async () => {
+    // migrations_appliquees appartient à l'outil de migration, pas au métier.
+    const resultat = await pool.query<{ conname: string }>(
+      `SELECT conname FROM pg_constraint
+        WHERE connamespace = 'public'::regnamespace
+          AND conrelid <> 'migrations_appliquees'::regclass`,
+    );
+    const sansPrefixe = resultat.rows
+      .map((ligne) => ligne.conname)
+      .filter((nom) => !/^(pk|fk|uq|ck)_/.test(nom));
+    expect(sansPrefixe).toEqual([]);
+  });
+});
+
 describe("R10 : l'historique ne se modifie pas", () => {
   beforeEach(async () => {
     await pool.query(

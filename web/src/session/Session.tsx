@@ -1,7 +1,8 @@
 // L'utilisateur connecté, lu une fois au démarrage et partagé par toutes les pages.
 import type { UtilisateurConnecte } from '@ged/commun';
-import { createContext, use, type ReactNode } from 'react';
+import { createContext, use, useEffect, type ReactNode } from 'react';
 import { lireUtilisateurConnecte } from '../api/auth';
+import { surSessionPerdue } from '../api/client';
 import { useChargement, type EtatChargement } from '../hooks/useChargement';
 
 export interface Session {
@@ -17,6 +18,10 @@ const ContexteSession = createContext<Session | null>(null);
 
 export function FournisseurSession({ children }: { children: ReactNode }) {
   const { etat, donnees, recharger } = useChargement(lireUtilisateurConnecte);
+  // Un 401 en cours d'usage fait relire la session : sans utilisateur, la garde renvoie à la connexion.
+  useEffect(() => {
+    surSessionPerdue(recharger);
+  }, [recharger]);
   const session: Session = {
     utilisateur: donnees ?? null,
     inconnue: donnees === undefined && etat === 'chargement',
