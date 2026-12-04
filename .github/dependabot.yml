@@ -1,5 +1,9 @@
 # Chaque semaine, Dependabot propose les mises à jour : dépendances npm, images Docker, actions GitHub.
 # Les versions sont figées par empreinte ; c'est lui qui les fait avancer, par pull request relue.
+# Il ne propose que les versions mineures et correctives (dont les correctifs de sécurité) : une
+# version majeure se décide à la main. Node reste sur sa version maintenue à long terme, PostgreSQL
+# ne relit pas les données d'une version majeure précédente, et typescript-eslint ne suit pas
+# TypeScript 7.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -10,18 +14,27 @@ updates:
     groups:
       dependances:
         patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
   - package-ecosystem: docker
     directories: [/api, /web]
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
   - package-ecosystem: github-actions
