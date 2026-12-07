@@ -1,6 +1,6 @@
-// Routes de la salle : racks et boîtes. Créer et ranger sont réservés à l'archiviste ; lire, à
-// toute personne connectée (la recherche de documents montrera où se trouve chaque boîte).
-import { Router } from 'express';
+// Routes de la salle : racks et boîtes, réservées à l'archiviste. Le demandeur voit l'emplacement
+// d'un document dans sa fiche ; le plan de la salle lui ouvrira la lecture des racks.
+import { Router, type Request, type Response } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { EMPLACEMENTS_PAR_NIVEAU_MAXIMUM, NIVEAUX_MAXIMUM } from '../domaine/salle.js';
@@ -74,38 +74,42 @@ const schemaListeBoites = schemaPagination.extend({
 export function routeurSalle(pool: Pool): Router {
   const routeur = Router();
 
-  routeur.post('/racks', async (req, res) => {
+  // La personne connectée, si elle est archiviste.
+  async function archiviste(req: Request, res: Response) {
     const moi = await lireUtilisateurConnecte(pool, req, res);
     exigerRole(moi, 'ARCHIVISTE');
+    return moi;
+  }
+
+  routeur.post('/racks', async (req, res) => {
+    const moi = await archiviste(req, res);
     const id = await creerRack(pool, moi.id, lireEntree(schemaRack, req.body));
     res.status(201).json({ id });
   });
 
   routeur.get('/racks', async (req, res) => {
-    await lireUtilisateurConnecte(pool, req, res);
+    await archiviste(req, res);
     res.json(await listerRacks(pool, lireEntree(schemaPagination, req.query)));
   });
 
   routeur.get('/racks/:id', async (req, res) => {
-    await lireUtilisateurConnecte(pool, req, res);
+    await archiviste(req, res);
     res.json(await lireUnRack(pool, lireEntree(schemaIdentifiant, req.params).id));
   });
 
   routeur.post('/boites', async (req, res) => {
-    const moi = await lireUtilisateurConnecte(pool, req, res);
-    exigerRole(moi, 'ARCHIVISTE');
+    const moi = await archiviste(req, res);
     const id = await creerBoite(pool, moi.id, lireEntree(schemaBoite, req.body));
     res.status(201).json({ id });
   });
 
   routeur.get('/boites', async (req, res) => {
-    await lireUtilisateurConnecte(pool, req, res);
+    await archiviste(req, res);
     res.json(await listerBoites(pool, lireEntree(schemaListeBoites, req.query)));
   });
 
   routeur.patch('/boites/:id/emplacement', async (req, res) => {
-    const moi = await lireUtilisateurConnecte(pool, req, res);
-    exigerRole(moi, 'ARCHIVISTE');
+    const moi = await archiviste(req, res);
     const { id } = lireEntree(schemaIdentifiant, req.params);
     const { emplacementId } = lireEntree(schemaDeplacement, req.body);
     await deplacerBoite(pool, moi.id, id, emplacementId);
