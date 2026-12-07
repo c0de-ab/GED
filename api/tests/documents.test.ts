@@ -79,6 +79,21 @@ describe('accès', () => {
     expect(reponses.map((reponse) => reponse.status)).toEqual([401, 401, 401, 401, 401]);
   });
 
+  it('répond 403 à un administrateur, sur chaque route de lecture : il ne consulte pas les documents', async () => {
+    const { agent, boiteId } = await archivisteEtBoite();
+    const id = String(((await enregistrer(agent, boiteId)).body as { id: number }).id);
+    const administrateur = await connecte('ADMIN');
+
+    const reponses = await Promise.all([
+      administrateur.get('/api/documents'),
+      administrateur.get('/api/documents/clients?debut=soc'),
+      administrateur.get(`/api/documents/${id}`),
+      administrateur.get(`/api/documents/${id}/pdf`),
+    ]);
+
+    expect(reponses.map((reponse) => reponse.status)).toEqual([403, 403, 403, 403]);
+  });
+
   it('répond 404 pour une fiche qui n’existe pas', async () => {
     const archiviste = await connecte('ARCHIVISTE');
 
@@ -311,7 +326,6 @@ describe('R9 : le PDF confidentiel', () => {
     ['ARCHIVISTE', true],
     ['RESPONSABLE', true],
     ['DEMANDEUR', false],
-    ['ADMIN', false],
   ] as const)('dit sur la fiche si un %s peut lire le PDF : %s', async (role, lisible) => {
     const { archiviste, id } = await documentConfidentiel();
     // L'archiviste est déjà connecté : c'est lui qui a enregistré le document.
@@ -341,15 +355,6 @@ describe('R9 : le PDF confidentiel', () => {
     expect(pdf.body).toEqual(inexistant.body);
     // La fiche reste visible, avec son badge ; seul le PDF est fermé.
     expect(fiche).toMatchObject({ confidentiel: true, pdfLisible: false });
-  });
-
-  it('répond 404 à un administrateur : il distribue les droits, il ne lit pas les PDF', async () => {
-    const { id } = await documentConfidentiel();
-    const administrateur = await connecte('ADMIN');
-
-    const pdf = await administrateur.get(`/api/documents/${String(id)}/pdf`);
-
-    expect(pdf.status).toBe(404);
   });
 
   it('laisse un demandeur lire le PDF d’un document normal', async () => {

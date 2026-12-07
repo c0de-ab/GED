@@ -1,9 +1,13 @@
 // Routes des documents : enregistrer (archiviste), chercher et lire (connecté), ouvrir le PDF (R9).
-import { Router, type RequestHandler } from 'express';
+import { Router, type Request, type RequestHandler, type Response } from 'express';
 import multer from 'multer';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { TAILLE_MAXIMALE_PDF, TYPES_DOCUMENT } from '../domaine/documents.js';
+import {
+  ROLES_LECTEURS_DOCUMENTS,
+  TAILLE_MAXIMALE_PDF,
+  TYPES_DOCUMENT,
+} from '../domaine/documents.js';
 import {
   chercherDocuments,
   enregistrerDocument,
@@ -83,6 +87,13 @@ function nomTelecharge(titre: string): string {
 export function routeurDocuments(pool: Pool, dossierPdf: string): Router {
   const routeur = Router();
 
+  // La personne connectée, si son rôle lui permet de consulter les documents.
+  async function lecteur(req: Request, res: Response) {
+    const moi = await lireUtilisateurConnecte(pool, req, res);
+    exigerRole(moi, ...ROLES_LECTEURS_DOCUMENTS);
+    return moi;
+  }
+
   // Avant de recevoir le fichier : une personne sans droit ne fait rien charger en mémoire.
   const reserveAuxArchivistes: RequestHandler = async (req, res, next) => {
     exigerRole(await lireUtilisateurConnecte(pool, req, res), 'ARCHIVISTE');
@@ -105,7 +116,7 @@ export function routeurDocuments(pool: Pool, dossierPdf: string): Router {
   });
 
   routeur.get('/documents', async (req, res) => {
-    await lireUtilisateurConnecte(pool, req, res);
+    await lecteur(req, res);
     const { page, limite, recherche, type, client, annee, boite, confidentiel } = lireEntree(
       schemaRecherche,
       req.query,
@@ -121,17 +132,17 @@ export function routeurDocuments(pool: Pool, dossierPdf: string): Router {
 
   // Avant /documents/:id, sinon « clients » serait lu comme un identifiant.
   routeur.get('/documents/clients', async (req, res) => {
-    await lireUtilisateurConnecte(pool, req, res);
+    await lecteur(req, res);
     res.json(await proposerClients(pool, lireEntree(schemaSuggestions, req.query).debut));
   });
 
   routeur.get('/documents/:id', async (req, res) => {
-    const moi = await lireUtilisateurConnecte(pool, req, res);
+    const moi = await lecteur(req, res);
     res.json(await lireUnDocument(pool, lireEntree(schemaIdentifiant, req.params).id, moi.roles));
   });
 
   routeur.get('/documents/:id/pdf', async (req, res) => {
-    const moi = await lireUtilisateurConnecte(pool, req, res);
+    const moi = await lecteur(req, res);
     const { fichierPdf, titre } = await trouverLePdf(
       pool,
       lireEntree(schemaIdentifiant, req.params).id,

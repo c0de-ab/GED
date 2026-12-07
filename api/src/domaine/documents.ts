@@ -16,6 +16,10 @@ export function estUnPdf(octets: Uint8Array): boolean {
   return SIGNATURE_PDF.every((octet, position) => octets[position] === octet);
 }
 
+// Les rôles qui cherchent et consultent les documents. L'administrateur n'en est pas : il
+// distribue les droits sans s'en servir.
+export const ROLES_LECTEURS_DOCUMENTS: readonly Role[] = ['DEMANDEUR', 'ARCHIVISTE', 'RESPONSABLE'];
+
 // R9 : les rôles qui lisent tout PDF confidentiel. La consultation accordée (étape 5c) élargira
 // ce droit document par document.
 export const ROLES_LECTEURS_CONFIDENTIEL: readonly Role[] = ['ARCHIVISTE', 'RESPONSABLE'];

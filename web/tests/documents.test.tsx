@@ -1,5 +1,5 @@
 // Écrans des documents : recherche par l'adresse de la page, fiche, et PDF ouvert selon R9.
-import type { DocumentDetail, DocumentResume, Page } from '@ged/commun';
+import type { DocumentDetail, DocumentResume, Page, UtilisateurConnecte } from '@ged/commun';
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { dateEnLettres } from '../src/libelles';
@@ -126,6 +126,20 @@ describe('fiche d’un document', () => {
     });
 
     expect(await screen.findByText('Ce document est introuvable.')).toBeDefined();
+  });
+});
+
+describe('administrateur', () => {
+  const ADMIN: UtilisateurConnecte = { ...AWA, roles: ['ADMIN'] };
+
+  it('ne voit pas la recherche : son menu ne la propose pas, et son adresse le ramène à l’accueil', async () => {
+    const appels = simulerApi({ 'GET /api/auth/moi': { statut: 200, corps: ADMIN } });
+    afficher('/recherche');
+
+    expect(await screen.findByRole('link', { name: 'Comptes' })).toBeDefined();
+    expect(screen.queryByRole('link', { name: 'Recherche' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Recherche de documents' })).toBeNull();
+    expect(appels.map((appel) => appel.route)).not.toContain('GET /api/documents');
   });
 });
 
