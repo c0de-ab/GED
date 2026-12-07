@@ -7,6 +7,14 @@ import { hacherMotDePasse } from '../src/services/motsDePasse.js';
 
 export const MOT_DE_PASSE_DE_TEST = 'mot-de-passe-de-test';
 
+// argon2 est lent exprès : le hachage du mot de passe de test se calcule une fois pour tous les
+// comptes, sinon chaque test paie le sien et frôle le délai de 5 s sous la mesure de couverture.
+let hashDeTest: Promise<string> | undefined;
+function hashDuMotDePasseDeTest(): Promise<string> {
+  hashDeTest ??= hacherMotDePasse(MOT_DE_PASSE_DE_TEST);
+  return hashDeTest;
+}
+
 export async function creerCompte(
   pool: Pool,
   email: string,
@@ -21,7 +29,7 @@ export async function creerCompte(
     return await creerUtilisateur(client, {
       nom,
       email,
-      motDePasseHash: await hacherMotDePasse(MOT_DE_PASSE_DE_TEST),
+      motDePasseHash: await hashDuMotDePasseDeTest(),
       statut,
       roles,
     });
