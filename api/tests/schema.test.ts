@@ -1,6 +1,7 @@
 // La base garde ses propres garanties : listes identiques au domaine, historique immuable (R10).
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { ROLES, STATUTS_COMPTE } from '../src/domaine/comptes.js';
+import { TYPES_DOCUMENT } from '../src/domaine/documents.js';
 import { creerPoolTest, preparerBase } from './base.js';
 
 const pool = creerPoolTest();
@@ -21,6 +22,10 @@ async function valeursAutorisees(contrainte: string): Promise<string[]> {
 describe('listes répétées dans la base', () => {
   it('les rôles autorisés sont ceux du domaine', async () => {
     expect(await valeursAutorisees('ck_utilisateur_roles_role')).toEqual([...ROLES]);
+  });
+
+  it('les types de document autorisés sont ceux du domaine', async () => {
+    expect(await valeursAutorisees('ck_documents_type')).toEqual([...TYPES_DOCUMENT]);
   });
 
   it('les statuts de compte autorisés sont ceux du domaine', async () => {

@@ -10,6 +10,7 @@ export type ActionHistorique =
   | 'REINITIALISER_MOT_DE_PASSE'
   | 'CREER_RACK'
   | 'CREER_BOITE'
-  | 'DEPLACER_BOITE';
+  | 'DEPLACER_BOITE'
+  | 'CREER_DOCUMENT';
 
-export type TypeObjet = 'UTILISATEUR' | 'RACK' | 'BOITE';
+export type TypeObjet = 'UTILISATEUR' | 'RACK' | 'BOITE' | 'DOCUMENT';

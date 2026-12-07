@@ -6,12 +6,19 @@ import { afficher, utilisateurDeTest } from './afficher';
 import { simulerApi, type ReponsePrevue } from './fauxServeur';
 import { ARCHIVISTE } from './salle.test';
 
-const A_RANGER: Boite = { id: 1, code: 'B-0001', intitule: 'Contrats 2026', emplacement: null };
+const A_RANGER: Boite = {
+  id: 1,
+  code: 'B-0001',
+  intitule: 'Contrats 2026',
+  emplacement: null,
+  nbDocuments: 0,
+};
 const RANGEE: Boite = {
   id: 2,
   code: 'B-0042',
   intitule: 'Avenants',
   emplacement: { id: 11, code: 'R1-N1-E1' },
+  nbDocuments: 3,
 };
 
 const RACKS: Page<RackResume> = {
@@ -133,5 +140,80 @@ describe('boîtes', () => {
       intitule: 'Bons de commande',
       emplacementId: null,
     });
+  });
+});
+
+describe('ajouter un document à une boîte', () => {
+  const PDF = new File(['%PDF-1.7 %%EOF'], 'contrat.pdf', { type: 'application/pdf' });
+
+  async function remplir(utilisateur: ReturnType<typeof utilisateurDeTest>, fichier: File) {
+    await utilisateur.click(
+      screen.getByRole('button', { name: 'Ajouter un document : boîte B-0042' }),
+    );
+    await utilisateur.type(screen.getByLabelText('Titre du document'), 'Avenant Sahel');
+    await utilisateur.selectOptions(screen.getByLabelText('Type'), 'Avenant');
+    await utilisateur.type(screen.getByLabelText('Date du document'), '2026-04-02');
+    await utilisateur.type(screen.getByLabelText('Client'), 'Banque Sahel');
+    await utilisateur.click(screen.getByLabelText('Document confidentiel'));
+    await utilisateur.upload(screen.getByLabelText('Fichier scanné'), fichier);
+    await utilisateur.click(screen.getByRole('button', { name: 'Enregistrer le document' }));
+  }
+
+  it('montre le nombre de documents, qui mène à leur recherche', async () => {
+    await ouvrirBoites({ 'GET /api/boites?page=1': pageDeBoites([A_RANGER, RANGEE]) });
+
+    const lien = screen.getByRole('link', { name: '3 documents : boîte B-0042' });
+
+    expect(lien.getAttribute('href')).toBe('/recherche?boite=2');
+  });
+
+  it('envoie la fiche et le PDF, dans la boîte choisie, puis relit la liste', async () => {
+    const { appels, utilisateur } = await ouvrirBoites({
+      'GET /api/boites?page=1': pageDeBoites([A_RANGER, RANGEE]),
+      'POST /api/documents': { statut: 201, corps: { id: 7 } },
+    });
+
+    await remplir(utilisateur, PDF);
+
+    expect(
+      await screen.findByText('Document « Avenant Sahel » enregistré dans la boîte B-0042.'),
+    ).toBeDefined();
+    const envoye = appels.find((appel) => appel.route === 'POST /api/documents')?.corps;
+    expect(envoye).toMatchObject({
+      titre: 'Avenant Sahel',
+      type: 'AVENANT',
+      dateDocument: '2026-04-02',
+      client: 'Banque Sahel',
+      confidentiel: 'true',
+      boiteId: '2',
+    });
+    expect(envoye).toHaveProperty('pdf', PDF);
+    expect(appels.filter((appel) => appel.route === 'GET /api/boites?page=1')).toHaveLength(2);
+  });
+
+  it('refuse un faux PDF avant tout envoi', async () => {
+    const { appels, utilisateur } = await ouvrirBoites({
+      'GET /api/boites?page=1': pageDeBoites([A_RANGER, RANGEE]),
+    });
+
+    await remplir(utilisateur, new File(['<html>'], 'faux.pdf', { type: 'application/pdf' }));
+
+    expect(await screen.findByText("Ce fichier n'est pas un PDF.")).toBeDefined();
+    expect(appels.map((appel) => appel.route)).not.toContain('POST /api/documents');
+  });
+
+  it('montre sous son champ l’erreur renvoyée par l’API', async () => {
+    const message = 'La date est au format AAAA-MM-JJ.';
+    const { utilisateur } = await ouvrirBoites({
+      'GET /api/boites?page=1': pageDeBoites([A_RANGER, RANGEE]),
+      'POST /api/documents': {
+        statut: 400,
+        corps: { erreurs: [{ code: '400', champ: 'dateDocument', message }] },
+      },
+    });
+
+    await remplir(utilisateur, PDF);
+
+    expect((await screen.findByText(message)).id).toBe('dateDocument-erreur');
   });
 });

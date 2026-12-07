@@ -48,9 +48,14 @@ export default tseslint.config(
   ),
   couche(
     'api/src/domaine/**',
-    ['**/donnees/*', '**/services/*', '**/routes/*', 'express', 'pg'],
-    'Le domaine ne dépend de rien : il se teste sans base ni Express.',
+    ['**/donnees/*', '**/services/*', '**/routes/*', 'express', 'pg', 'node:*'],
+    "Le domaine ne dépend de rien : il se teste sans base ni Express, et l'écran le lit.",
   ),
+  {
+    // Ni Buffer ni process : commun/ transmet le domaine à l'écran, qui tourne dans le navigateur.
+    files: ['api/src/domaine/**'],
+    rules: { 'no-restricted-globals': ['error', 'Buffer', 'process'] },
+  },
   couche('web/src/**', ['**/api/src/**'], "L'écran lit l'API par commun/, jamais son code."),
   {
     // Règles des hooks React : dépendances oubliées, hook appelé sous condition…

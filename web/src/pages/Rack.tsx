@@ -1,10 +1,10 @@
 // Écran d'un rack : la grille de ses emplacements, niveau 1 en bas comme dans la salle.
 import type { EmplacementDuRack, RackDetail } from '@ged/commun';
-import { ArrowLeft } from 'lucide-react';
 import { useCallback } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { lireRack } from '@/api/salle';
 import { Bandeau } from '@/composants/Bandeau';
+import { LienRetour } from '@/composants/LienRetour';
 import { useChargement } from '@/hooks/useChargement';
 import { useTitre } from '@/hooks/useTitre';
 
@@ -17,13 +17,7 @@ export function Rack() {
   return (
     <div className="flex max-w-[1100px] flex-col gap-lg">
       <div className="flex flex-col gap-xs">
-        <Link
-          to="/salle"
-          className="inline-flex items-center gap-xs self-start text-label-md text-primary hover:underline"
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-          Retour à la salle
-        </Link>
+        <LienRetour vers="/salle">Retour à la salle</LienRetour>
         <h1 className="text-headline-lg text-navy">
           {donnees === undefined ? 'Rack' : `Rack ${donnees.code} — Emplacements`}
         </h1>

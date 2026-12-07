@@ -1,4 +1,5 @@
 // Seul fichier qui lit process.env : la configuration est vérifiée une fois, au démarrage.
+import { resolve } from 'node:path';
 import { z } from 'zod';
 
 // La valeur d'exemple de .env.example : la garder serait utiliser un secret connu de tous.
@@ -15,6 +16,8 @@ const schema = z.object({
     .string()
     .min(32, 'SESSION_SECRET doit faire au moins 32 caractères.')
     .refine(sansValeurExemple, messageExemple('SESSION_SECRET')),
+  // Dossier des PDF, hors de tout dossier servi au public ; dans Docker, un volume à part.
+  DOSSIER_PDF: z.string().min(1).default('fichiers'),
 });
 
 // Fixe : nginx, le proxy de Vite et Docker Compose transmettent /api à ce port.
@@ -24,6 +27,7 @@ export interface Config {
   urlBase: string;
   port: number;
   secretSession: string;
+  dossierPdf: string;
 }
 
 export function lireConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -35,5 +39,7 @@ export function lireConfig(env: NodeJS.ProcessEnv = process.env): Config {
     urlBase: resultat.data.DATABASE_URL,
     port: PORT_API,
     secretSession: resultat.data.SESSION_SECRET,
+    // Chemin absolu : le même dossier, quel que soit le répertoire d'où l'API est lancée.
+    dossierPdf: resolve(resultat.data.DOSSIER_PDF),
   };
 }

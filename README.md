@@ -26,6 +26,7 @@ Le script affiche le mot de passe une seule fois : à ranger dans un gestionnair
 - **HTTPS** : placer un terminateur TLS devant le conteneur `web`, et faire transmettre `X-Forwarded-Proto` par nginx (dans `web/nginx.conf`, `$http_x_forwarded_proto` à la place de `$scheme`). Sans cela, le cookie de session n'est pas marqué `Secure`.
 - **Limite des tentatives** : elle compte par adresse IP vue par nginx. Si un relais réseau (Docker Desktop, répartiteur de charge) masque les adresses, tous les utilisateurs partagent le même quota.
 - **Secrets** : l'API refuse de démarrer tant que `.env` garde une valeur `change-moi`.
+- **Sauvegarde** : les PDF téléversés sont dans le volume Docker `fichiers-pdf`, hors de la base. Une sauvegarde complète copie la base et ce volume, au même moment.
 
 ## Développer
 

@@ -27,6 +27,14 @@ export function surSessionPerdue(action: () => void): void {
 const SERVEUR_MUET = 'Le serveur ne répond pas. Réessayez dans un instant.';
 const ERREUR_INATTENDUE = 'Une erreur inattendue est survenue. Réessayez dans un instant.';
 
+// Un formulaire avec fichier part tel quel : le navigateur écrit lui-même son en-tête
+// Content-Type, avec la frontière qui sépare les champs.
+function corpsDeRequete(corps: unknown): { headers: HeadersInit; body: BodyInit | null } {
+  if (corps === undefined) return { headers: {}, body: null };
+  if (corps instanceof FormData) return { headers: {}, body: corps };
+  return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) };
+}
+
 export async function envoyer(
   methode: 'GET' | 'POST' | 'PATCH',
   chemin: string,
@@ -34,11 +42,7 @@ export async function envoyer(
 ): Promise<Response> {
   let reponse: Response;
   try {
-    reponse = await fetch(chemin, {
-      method: methode,
-      headers: corps === undefined ? {} : { 'Content-Type': 'application/json' },
-      body: corps === undefined ? null : JSON.stringify(corps),
-    });
+    reponse = await fetch(chemin, { method: methode, ...corpsDeRequete(corps) });
   } catch {
     throw new ErreurAppel(0, [{ code: '0', message: SERVEUR_MUET }]);
   }

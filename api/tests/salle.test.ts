@@ -1,5 +1,5 @@
 // Racks et boîtes : garde de rôle, création, lecture de la salle, rangement et R1.
-import type { Boite, Page, RackDetail, RackResume } from '@ged/commun';
+import type { Boite, Page, RackDetail, RackResume, Role } from '@ged/commun';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { creerAppTest, creerPoolTest, preparerBase } from './base.js';
@@ -10,7 +10,7 @@ const pool = creerPoolTest();
 beforeEach(() => preparerBase(pool));
 afterAll(() => pool.end());
 
-async function connecte(email: string, role: 'ARCHIVISTE' | 'DEMANDEUR') {
+async function connecte(email: string, role: Role) {
   await creerCompte(pool, email, { roles: [role] });
   const agent = request.agent(creerAppTest(pool));
   await seConnecter(agent, email);
@@ -45,28 +45,38 @@ async function historique(action: string) {
 }
 
 describe('accès', () => {
-  it('répond 401 sans session', async () => {
+  it('répond 401 sans session, sur chaque route', async () => {
     const app = creerAppTest(pool);
 
-    expect((await request(app).get('/api/racks')).status).toBe(401);
-    expect((await request(app).get('/api/boites')).status).toBe(401);
+    const reponses = await Promise.all([
+      request(app).post('/api/racks').send({ code: 'R1', nbNiveaux: 1, emplacementsParNiveau: 1 }),
+      request(app).get('/api/racks'),
+      request(app).get('/api/racks/1'),
+      request(app).post('/api/boites').send({ code: 'B-1', intitule: 'Contrats' }),
+      request(app).get('/api/boites'),
+      request(app).patch('/api/boites/1/emplacement').send({ emplacementId: null }),
+    ]);
+
+    expect(reponses.map((reponse) => reponse.status)).toEqual([401, 401, 401, 401, 401, 401]);
   });
 
-  it('refuse à un demandeur de créer ou de ranger, mais le laisse lire la salle', async () => {
-    const demandeur = await connecte('demandeur@exemple.test', 'DEMANDEUR');
+  it.each(['DEMANDEUR', 'RESPONSABLE', 'ADMIN'] as const)(
+    'répond 403 à un %s, sur chaque route',
+    async (role) => {
+      const agent = await connecte('autre@exemple.test', role);
 
-    const rack = await demandeur
-      .post('/api/racks')
-      .send({ code: 'R1', nbNiveaux: 1, emplacementsParNiveau: 1 });
-    const boite = await demandeur.post('/api/boites').send({ code: 'B-1', intitule: 'Contrats' });
-    const rangement = await demandeur
-      .patch('/api/boites/1/emplacement')
-      .send({ emplacementId: null });
-    const lecture = await demandeur.get('/api/racks');
+      const reponses = await Promise.all([
+        agent.post('/api/racks').send({ code: 'R1', nbNiveaux: 1, emplacementsParNiveau: 1 }),
+        agent.get('/api/racks'),
+        agent.get('/api/racks/1'),
+        agent.post('/api/boites').send({ code: 'B-1', intitule: 'Contrats' }),
+        agent.get('/api/boites'),
+        agent.patch('/api/boites/1/emplacement').send({ emplacementId: null }),
+      ]);
 
-    expect([rack.status, boite.status, rangement.status]).toEqual([403, 403, 403]);
-    expect(lecture.status).toBe(200);
-  });
+      expect(reponses.map((reponse) => reponse.status)).toEqual([403, 403, 403, 403, 403, 403]);
+    },
+  );
 });
 
 describe('racks', () => {
@@ -135,6 +145,20 @@ describe('racks', () => {
       },
     ]);
     expect(inconnu.status).toBe(404);
+  });
+
+  it('trie les racks et les boîtes en comparant les nombres comme des nombres', async () => {
+    const agent = await archiviste();
+    for (const code of ['R10', 'R2', 'R1']) await creerUnRack(agent, code, 1, 1);
+    for (const code of ['B-10', 'B-9']) {
+      await agent.post('/api/boites').send({ code, intitule: 'Contrats' });
+    }
+
+    const racks = (await agent.get('/api/racks')).body as Page<RackResume>;
+    const boites = (await agent.get('/api/boites')).body as Page<Boite>;
+
+    expect(racks.elements.map((rack) => rack.code)).toEqual(['R1', 'R2', 'R10']);
+    expect(boites.elements.map((boite) => boite.code)).toEqual(['B-9', 'B-10']);
   });
 });
 

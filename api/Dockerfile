@@ -23,6 +23,8 @@ COPY web/package.json web/
 RUN npm ci --workspace api --omit=dev && npm cache clean --force
 COPY --from=compilation /app/api/dist api/dist
 COPY api/migrations api/migrations
+# Le dossier des PDF appartient à node : le volume monté dessus en hérite, l'API y écrit sans être root.
+RUN mkdir -p api/fichiers && chown node:node api/fichiers
 USER node
 WORKDIR /app/api
 EXPOSE 3000

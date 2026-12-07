@@ -58,7 +58,7 @@ export async function lireRacks(
          JOIN emplacements e ON e.rack_id = r.id
          LEFT JOIN boites b ON b.emplacement_id = e.id
         GROUP BY r.id
-        ORDER BY r.code COLLATE "fr-x-icu", r.id
+        ORDER BY r.code COLLATE tri_naturel, r.id
         LIMIT $1 OFFSET $2`,
       [limite, (page - 1) * limite],
     ),

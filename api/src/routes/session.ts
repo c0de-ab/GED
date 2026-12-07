@@ -66,8 +66,9 @@ export async function lireUtilisateurConnecte(
 }
 
 // Garde de rôle : vérifiée par le serveur à chaque requête, jamais seulement en cachant un bouton.
-export function exigerRole(utilisateur: UtilisateurConnecte, role: Role): void {
-  if (!utilisateur.roles.includes(role)) {
+// Un des rôles donnés suffit.
+export function exigerRole(utilisateur: UtilisateurConnecte, ...roles: Role[]): void {
+  if (!roles.some((role) => utilisateur.roles.includes(role))) {
     throw new ErreurHttp(403, [
       { code: '403', message: 'Cette action est réservée à un autre rôle que le vôtre.' },
     ]);

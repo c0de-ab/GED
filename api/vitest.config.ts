@@ -1,5 +1,7 @@
 // Les tests tournent l'un après l'autre sur la vraie base ged_test.
 import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 // En local, l'URL de la base de test vient de .env ; dans la CI, elle est déjà dans l'environnement.
@@ -22,6 +24,8 @@ export default defineConfig({
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
       // Secret fixe : les tests n'ont pas besoin du vrai, et la CI n'a pas de fichier .env.
       SESSION_SECRET: 'secret-de-session-reserve-aux-tests-uniquement',
+      // Les PDF des tests vont dans le dossier temporaire du système, jamais dans le projet.
+      DOSSIER_PDF: join(tmpdir(), 'ged-pdf-tests'),
     },
   },
 });
